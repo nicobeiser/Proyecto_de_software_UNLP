@@ -1,0 +1,199 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<head>
+    <title>Reportes de Pagos y J&A</title>
+    <style>
+        h1 {
+            text-align: center;
+            color: #444;
+            margin: 30px 0;
+            font-size: 2em;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            text-align: center;
+            color: #444;
+            margin: 30px 0;
+            font-size: 1em;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 90%;
+            margin: 0 auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-radius: 10px;
+            table-layout: fixed; /* Asegura que las columnas tengan un ancho fijo */
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+            word-wrap: break-word; /* Permite que las palabras largas se ajusten */
+            word-break: break-word; /* Rompe palabras largas */
+            max-width: 150px; /* Ancho máximo para las columnas */
+        }
+
+        th {
+            background-color: #0056b3;
+            color: white;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        td {
+            color: #333;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .no-data {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            background-color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn2 {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            background-color: #3e50f7;
+            text-decoration: none;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pagos Adeudados</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre Completo del J&A</th>
+                    <th>Fecha de Pago</th>
+                    <th>Método de Pago</th>
+                    <th>Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments_rider_with_debt %}
+                    <tr>
+                        <td>{{ payment.rider.last_name }}, {{ payment.rider.first_name }}</td>
+                        <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ payment.payment_method }}</td>
+                        <td>${{ "%.2f"|format(payment.amount) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="no-data">No hay pagos con deudas para mostrar.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="btn-container">
+            <a href="{{ url_for('reports.download_debts') }}" class="btn2">Descargar Excel</a>
+        </div>
+
+        <h1>J&A Becados</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre Completo</th>
+                    <th>DNI</th>
+                    <th>Edad</th>
+                    <th>Teléfono</th>
+                    <th>Porcentaje de la Beca</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rider in riders_with_scholarship %}
+                    <tr>
+                        <td>{{ rider.last_name }}, {{ rider.first_name }}</td>
+                        <td>{{ rider.id }}</td>
+                        <td>{{ rider.age }}</td>
+                        <td>{{ rider.phone_number }}</td>
+                        <td>{{ rider.scholarship_percentage }}%</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="no-data">No hay j&a becados para mostrar.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="btn-container">
+            <a href="{{ url_for('reports.download_scholarships') }}" class="btn2">Descargar Excel</a>
+        </div>
+
+        <h1>Tabla de Consultas</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Mensaje</th>
+                    <th>Estado</th>
+                    <th>Fecha de Creación</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                    <tr>
+                        <td>{{ issue.name }}</td>
+                        <td>{{ issue.email }}</td>
+                        <td>{{ issue.message }}</td>
+                        <td>{{ issue.status }}</td>
+                        <td>{{ issue.created_at.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="no-data">No hay consultas para mostrar.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="btn-container">
+            <a href="{{ url_for('reports.download_issues') }}" class="btn2">Descargar Excel</a>
+        </div>
+        <div>
+            <h3> Para cada reporte habrá un maximo de 10 lineas con información, para ver el total descargar cada excel correspondiente </h3>
+        </div>
+    </div>
+</body>
+{% endblock %}

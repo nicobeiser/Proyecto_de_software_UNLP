@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %} Modificar Contenido {% endblock %} 
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <style>
+        .cke_notification_warning {
+            display: none;
+            border: 1px solid #902b2b;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+        
+    <h1>Modificar Contenido</h1>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div>
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                        {{ mensaje }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <div>
+        <a href="{{ url_for('content.list_content') }}" class="btn btn-secondary">Volver</a>
+    </div>
+    
+    <form action="{{ url_for('content.update_content', content_id=content.id) }}" method="POST">
+        <div class="col-mb-3">
+            <label for="title" class="form-label">Título</label>
+            <input type="text" name="title" class="form-control" value="{{ content.title }}" required>
+        </div>
+        <div class="col-mb-3">
+            <label for="state" class="form-label">Estado</label>
+            <select name="state" class="form-select" required>
+                <option value="Borrador" {{ 'selected' if content.state == 'Borrador' }}>Borrador</option>
+                <option value="Publicado" {{ 'selected' if content.state == 'Publicado' }}>Publicado</option>
+                <option value="Archivado" {{ 'selected' if content.state == 'Archivado' }}>Archivado</option>
+            </select>
+        </div>
+        <div class="col-mb-3">
+            <label for="pompadour" class="form-label">Copete</label>
+            <input type="text" name="pompadour" class="form-control" value="{{ content.pompadour }}" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="body" class="form-label">Contenido</label>
+            <textarea name="body" id="body" class="form-control" rows="10">{{ content.body | safe }}</textarea>
+            <script>
+                CKEDITOR.replace('body');
+            </script>
+        </div>
+        
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-block">Modificar Contenido</button>
+        </div>
+    </form>
+    
+{% endblock %}

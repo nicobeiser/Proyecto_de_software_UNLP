@@ -1,0 +1,1152 @@
+{% extends "layout.html" %}
+
+{% block title %}Información del Jinete/Amazona{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+{% endblock %}
+
+{% block content %}
+
+    <body>
+        <div class="container mt-5">
+            <h1 class="mb-4">Información del Jinete/Amazona</h1>
+            <a href="{{ url_for('rider.list_riders') }}" class="btn btn-primary mt-3 ">Volver al listado de jinetes/amazonas</a>
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    <div class="mb-3">
+                        {% for categoria, mensaje in mensajes %}
+                            <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                                <strong>{{ mensaje }}</strong>
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}   
+            
+            
+            {% if rider %}
+                <!-- Selector de pestañas -->
+                <ul class="nav nav-tabs" id="riderTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="general-info-tab" data-toggle="tab" href="#general-info" role="tab" aria-controls="general-info" aria-selected="true">Información General</a>
+                    </li>
+                    {% if has_permission("rider_update") %}
+                        <li class="nav-item">
+                            <a class="nav-link" id="edit-info-tab" data-toggle="tab" href="#edit-info" role="tab" aria-controls="edit-info" aria-selected="false">Editar Información Personal</a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link {% if tab == 'documents' %}active{% endif %}" id="documents-tab" data-toggle="tab" href="#documents" role="tab" aria-controls="documents" aria-selected="false">Documentos</a>
+                    </li>
+                    {% if has_permission("rider_update") %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="institutional-work-tab" data-toggle="tab" href="#institutional-work" role="tab" aria-controls="institutional-work" aria-selected="false">Trabajo en nuestra institución</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                    <!-- Contenido de las pestañas -->
+                <div class="tab-content" id="riderTabsContent">
+                    <!-- Sección de Información General -->
+                    <div class="tab-pane fade show active" id="general-info" role="tabpanel" aria-labelledby="general-info-tab">
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                Datos Personales
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group row">
+                                    <label for="id" class="col-sm-2 col-form-label">DNI:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.id }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="first_name" class="col-sm-2 col-form-label">Nombre:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.first_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="last_name" class="col-sm-2 col-form-label">Apellido:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.last_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="age" class="col-sm-2 col-form-label">Edad:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.age }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="birth_date" class="col-sm-2 col-form-label">Fecha de Nacimiento:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.birth_date }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="birth_location" class="col-sm-2 col-form-label">Lugar de Nacimiento:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.birth_location }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="actual_residence_street" class="col-sm-2 col-form-label">Calle de Residencia Actual:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.actual_residence_street }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="actual_residence_number" class="col-sm-2 col-form-label">Número de Residencia Actual:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.actual_residence_number }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="actual_residence_city" class="col-sm-2 col-form-label">Ciudad de Residencia Actual:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.actual_residence_city }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="actual_residence_province" class="col-sm-2 col-form-label">Provincia de Residencia Actual:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.actual_residence_province }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="phone_number" class="col-sm-2 col-form-label">Número de Teléfono:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.phone_number }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="emergency_contact_name" class="col-sm-2 col-form-label">Nombre del Contacto de Emergencia:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.emergency_contact_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="emergency_contact_phone" class="col-sm-2 col-form-label">Teléfono del Contacto de Emergencia:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.emergency_contact_phone }}</p>
+                                    </div>
+                                </div>
+                            
+                                {% if rider.has_scholarship %}
+                                <div class="form-group row">
+                                    <label for="scholarship_percentage" class="col-sm-2 col-form-label">Porcentaje de Beca:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholarship_percentage }}%</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            
+                                {% if rider.has_disability_certificate %}
+                                <div class="form-group row">
+                                    <label for="disability_name" class="col-sm-2 col-form-label">Nombre de la Discapacidad:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.disability_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="disability_type" class="col-sm-2 col-form-label">Tipo de Discapacidad:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.disability_type }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            
+                                <div class="form-group row">
+                                    <label for="proffesionals_in_charge" class="col-sm-2 col-form-label">Profesionales a Cargo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.proffesionals_in_charge or "Ninguno" }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group row">
+                                    <label for="familiar_allowance" class="col-sm-2 col-form-label">Asignación Familiar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.familiar_allowance or "No tiene" }}</p>
+                                    </div>
+                                </div>
+                            
+                                {% if rider.has_pension %}
+                                <div class="form-group row">
+                                    <label for="pension_type" class="col-sm-2 col-form-label">Tipo de Pensión:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.pension_type }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            
+                                <div class="form-group row">
+                                    <label for="health_insurance_number" class="col-sm-2 col-form-label">Número de Seguro de Salud:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.health_insurance_number }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group row">
+                                    <label for="has_guardianship" class="col-sm-2 col-form-label">¿Tiene Tutela?:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                            {% if rider.has_guardianship %}
+                                                Sí
+                                            {% else %}
+                                                No
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                {% if rider.scholar_institution_name %}
+                                <div class="form-group row">
+                                    <label for="scholar_institution_name" class="col-sm-2 col-form-label">Nombre de la Institución Escolar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholar_institution_name }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="scholar_institution_address" class="col-sm-2 col-form-label">Dirección de la Institución Escolar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholar_institution_address or "Sin registro" }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="scholar_institution_phone" class="col-sm-2 col-form-label">Teléfono de la Institución Escolar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholar_institution_phone or "Sin registro" }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="scholar_institution_grade" class="col-sm-2 col-form-label">Grado de la Institución Escolar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholar_institution_grade or "Sin registro" }}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="scholar_institution_observations" class="col-sm-2 col-form-label">Observaciones de la Institución Escolar:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">{{ rider.scholar_institution_observations or "Sin registro" }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="form-group row">
+                                    <label for="responsible_parties" class="col-sm-2 col-form-label">Partes Responsables:</label>
+                                    <div class="col-sm-10">
+                                        {% if rider.responsible_parties %}
+                                            <ul class="list-group">
+                                                {% for party in rider.responsible_parties %}
+                                                    <li class="list-group-item">
+                                                        <p><strong>Parentesco:</strong> {{ party.relationship }}</p>
+                                                        <p><strong>Nombre:</strong> {{ party.first_name }}</p>
+                                                        <p><strong>Apellido:</strong> {{ party.last_name }}</p>
+                                                        <p><strong>Domicilio actual:</strong> {{ party.address }}</p>
+                                                        <p><strong>Celular actual:</strong> {{ party.phone }}</p>
+                                                        <p><strong>E-mail:</strong> {{ party.email }}</p>
+                                                        <p><strong>Nivel de escolaridad:</strong> {{ party.scholar_level }}</p>
+                                                        <p><strong>Actividad u ocupación:</strong> {{ party.occupation }}</p>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p>No hay partes responsables disponibles.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_proposal" class="col-sm-2 col-form-label">Propuesta de Trabajo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_proposal %}
+                                            {{ rider.job_proposal }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_condition" class="col-sm-2 col-form-label">Condición del Trabajo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_condition %}
+                                            {{ rider.job_condition }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_branch" class="col-sm-2 col-form-label">Ubicación del Trabajo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_branch %}
+                                            {{ rider.job_branch }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_days" class="col-sm-2 col-form-label">Días de Trabajo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_days %}
+                                            {{ rider.job_days }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_tutor_name" class="col-sm-2 col-form-label">Profesor:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_tutor_name %}
+                                            {{ rider.job_tutor_name }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_horse_rider_name" class="col-sm-2 col-form-label">Conductor del Caballo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                        {% if rider.job_horse_rider_name %}
+                                            {{ rider.job_horse_rider_name }}
+                                        {% else %}
+                                            Sin registro
+                                        {% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_horse_name" class="col-sm-2 col-form-label">Caballo:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                            {% if rider.job_horse_name %}
+                                                {{ rider.job_horse_name }}
+                                            {% else %}
+                                                Sin registro
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_track_assistant_name" class="col-sm-2 col-form-label">Asistente:</label>
+                                    <div class="col-sm-10">
+                                        <p class="form-control-plaintext">
+                                            {% if rider.job_track_assistant_name %}
+                                                {{ rider.job_track_assistant_name }}
+                                            {% else %}
+                                                Sin registro
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% if has_permission("rider_update") %}
+                        <div class="tab-pane fade" id="edit-info" role="tabpanel" aria-labelledby="edit-info-tab">
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    Editar Información Personal
+                                </div>
+                                <div class="card-body">
+                                    
+                                    <form action="{{ url_for('rider.update', rider_id=rider.id) }}" method="post">
+                                        <label for="first_name">Nombre/s:</label>
+                                        <input type="text" class="form-control" id="first_name" name="first_name" value="{{rider.first_name}}" required>
+                            
+                                        <label for="last_name">Apellido/s:</label>
+                                        <input type="text" class="form-control" id="last_name" name="last_name" value="{{rider.last_name}}" required>
+                            
+                                        <label for="age">Edad:</label>
+                                        <input type="number" class="form-control" id="age" name="age" value="{{rider.age}}" required>
+                            
+                                        <label for="birth_date">Fecha de nacimiento:</label>
+                                        <input type="date" class="form-control" id="birth_date" name="birth_date" value="{{rider.birth_date}}" required>
+                            
+                                        <label for="birth_location">Lugar de nacimiento:</label>
+                                        <input type="text" class="form-control" id="birth_location" name="birth_location" value="{{rider.birth_location}}" required>
+                            
+                                        <!-- Residencia Actual -->
+                                        <h2>Residencia Actual</h2>
+                                        <label for="actual_residence_street">Domicilio (calle):</label>
+                                        <input type="text" class="form-control" id="actual_residence_street" name="actual_residence_street" value="{{rider.actual_residence_street}}" required>
+                            
+                                        <label for="actual_residence_number">Número:</label>
+                                        <input type="text" class="form-control" id="actual_residence_number" name="actual_residence_number" value="{{rider.actual_residence_number}}" required>
+                            
+                                        <label for="actual_residence_apartment">Depto:</label>
+                                        <input type="text" class="form-control" id="actual_residence_apartment" name="actual_residence_apartment" value="{{rider.actual_residence_apartment}}">
+                            
+                                        <label for="actual_residence_city">Localidad:</label>
+                                        <input type="text" class="form-control" id="actual_residence_city" name="actual_residence_city" value="{{rider.actual_residence_city}}" required>
+                            
+                                        <label for="actual_residence_province">Provincia:</label>
+                                        <input type="text" class="form-control" id="actual_residence_province" name="actual_residence_province" value="{{rider.actual_residence_province}}" required>
+                            
+                                        <!-- Contacto -->
+                                        <h2>Contacto</h2>
+                                        <label for="phone_number">Teléfono actual (solo dígitos sin espacios, guiones ni signo más):</label>
+                                        <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{rider.phone_number}}" required>
+                            
+                                        <label for="emergency_contact_name">Nombre del contacto de emergencia:</label>
+                                        <input type="text" class="form-control" id="emergency_contact_name" name="emergency_contact_name" value="{{rider.emergency_contact_name}}" required>
+                            
+                                        <label for="emergency_contact_phone">Teléfono del contacto de emergencia (solo dígitos sin espacios, guiones ni signo más):</label>
+                                        <input type="tel" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" value="{{rider.emergency_contact_phone}}" required>
+                            
+                                        <!-- Becado -->
+                                        <h2>Beca</h2>
+                                        <label for="scholarship">¿Es becado?</label>
+                                        <div>
+                                            <input type="radio" id="scholarship_yes" name="scholarship" value="yes" {% if rider.has_scholarship %}checked{% endif %} onclick="togglePercentage(true)">
+                                            <label for="scholarship_yes">Sí</label>
+                                            <input type="radio" id="scholarship_no" name="scholarship" value="no" {% if not rider.has_scholarship %}checked{% endif %} onclick="togglePercentage(false)">
+                                            <label for="scholarship_no">No</label>
+                                        </div>
+                            
+                                        <!-- Campo de porcentaje de beca -->
+                                        <div id="scholarship_percentage_container">
+                                            <label for="scholarship_percentage">Porcentaje de beca (si aplica):</label>
+                                            <input class="form-control" type="number" id="scholarship_percentage" name="scholarship_percentage" min="0" max="100" value="{{rider.scholarship_percentage}}">
+                                        </div>
+                            
+                                        <!-- Certificado de Discapacidad -->
+                                        <h2>Certificado de Discapacidad</h2>
+                                        <label for="disability_certificate">¿Posee certificado de discapacidad?</label>
+                                        <div>
+                                            <input type="radio" id="disability_certificate_yes" name="disability_certificate" value="yes" onclick="toggleDisabilityFields()" {% if rider.has_disability_certificate %}checked{% endif %}>
+                                            <label for="disability_certificate_yes">Sí</label>
+                                            <input type="radio" id="disability_certificate_no" name="disability_certificate" value="no" onclick="toggleDisabilityFields()" {% if not rider.has_disability_certificate %}checked{% endif %}>
+                                            <label for="disability_certificate_no">No</label>
+                                        </div>
+                            
+                                        <div id="disability_fields">
+                                            <label for="disability_name">Diagnóstico (si posee certificado):</label>
+                                            <select class="form-control" id="disability_name" name="disability_name" onchange="toggleOtherInput()" required>
+                                                <option value="ECNE" {% if rider.disability_name == "ECNE" %}selected{% endif %}>ECNE</option>
+                                                <option value="Lesión post-traumática" {% if rider.disability_name == "Lesión post-traumática" %}selected{% endif %}>Lesión post-traumática</option>
+                                                <option value="Mielomeningocele" {% if rider.disability_name == "Mielomeningocele" %}selected{% endif %}>Mielomeningocele</option>
+                                                <option value="Esclerosis Múltiple" {% if rider.disability_name == "Esclerosis Múltiple" %}selected{% endif %}>Esclerosis Múltiple</option>
+                                                <option value="Escoliosis Leve" {% if rider.disability_name == "Escoliosis Leve" %}selected{% endif %}>Escoliosis Leve</option>
+                                                <option value="Secuelas de ACV" {% if rider.disability_name == "Secuelas de ACV" %}selected{% endif %}>Secuelas de ACV</option>
+                                                <option value="Discapacidad Intelectual" {% if rider.disability_name == "Discapacidad Intelectual" %}selected{% endif %}>Discapacidad Intelectual</option>
+                                                <option value="Trastorno del Espectro Autista" {% if rider.disability_name == "Trastorno del Espectro Autista" %}selected{% endif %}>Trastorno del Espectro Autista</option>
+                                                <option value="Trastorno del Aprendizaje" {% if rider.disability_name == "Trastorno del Aprendizaje" %}selected{% endif %}>Trastorno del Aprendizaje</option>
+                                                <option value="Trastorno por Déficit de Atención/Hiperactividad" {% if rider.disability_name == "Trastorno por Déficit de Atención/Hiperactividad" %}selected{% endif %}>Trastorno por Déficit de Atención/Hiperactividad</option>
+                                                <option value="Trastorno de la Comunicación" {% if rider.disability_name == "Trastorno de la Comunicación" %}selected{% endif %}>Trastorno de la Comunicación</option>
+                                                <option value="Trastorno de Ansiedad" {% if rider.disability_name == "Trastorno de Ansiedad" %}selected{% endif %}>Trastorno de Ansiedad</option>
+                                                <option value="Síndrome de Down" {% if rider.disability_name == "Síndrome de Down" %}selected{% endif %}>Síndrome de Down</option>
+                                                <option value="Retraso Madurativo" {% if rider.disability_name == "Retraso Madurativo" %}selected{% endif %}>Retraso Madurativo</option>
+                                                <option value="Psicosis" {% if rider.disability_name == "Psicosis" %}selected{% endif %}>Psicosis</option>
+                                                <option value="Trastorno de Conducta" {% if rider.disability_name == "Trastorno de Conducta" %}selected{% endif %}>Trastorno de Conducta</option>
+                                                <option value="Trastornos del ánimo y afectivos" {% if rider.disability_name == "Trastornos del ánimo y afectivos" %}selected{% endif %}>Trastornos del ánimo y afectivos</option>
+                                                <option value="Trastorno Alimentario" {% if rider.disability_name == "Trastorno Alimentario" %}selected{% endif %}>Trastorno Alimentario</option>
+                                                <option value="OTRO" {% if rider.disability_name not in ["ECNE", "Lesión post-traumática", "Mielomeningocele", "Esclerosis Múltiple", "Escoliosis Leve", "Secuelas de ACV", "Discapacidad Intelectual", "Trastorno del Espectro Autista", "Trastorno del Aprendizaje", "Trastorno por Déficit de Atención/Hiperactividad", "Trastorno de la Comunicación", "Trastorno de Ansiedad", "Síndrome de Down", "Retraso Madurativo", "Psicosis", "Trastorno de Conducta", "Trastornos del ánimo y afectivos", "Trastorno Alimentario"] %}selected{% endif %}>OTRO</option>
+                                            </select>
+                            
+                                            <div id="other_diagnosis_container" >
+                                                <label for="other_diagnosis">Especificar otro diagnóstico:</label>
+                                                <input type="text" id="other_diagnosis" name="other_diagnosis" placeholder="Especifique otro diagnóstico" value="{{rider.disability_name}}">
+                                            </div>
+                            
+                                            <label for="disability_type">Tipo de discapacidad:</label><br>
+                                            <div>
+                                                <input type="radio" id="mental" name="disability_type" value="Mental" {% if rider.disability_type == "Mental" %}checked{% endif %}>
+                                                <label for="mental">Mental</label><br>
+                                                <input type="radio" id="motor" name="disability_type" value="Motora" {% if rider.disability_type == "Motora" %}checked{% endif %}>
+                                                <label for="motor">Motora</label><br>
+                                                <input type="radio" id="sensory" name="disability_type" value="Sensorial" {% if rider.disability_type == "Sensorial" %}checked{% endif %}>
+                                                <label for="sensory">Sensorial</label><br>
+                                                <input type="radio" id="visceral" name="disability_type" value="Visceral" {% if rider.disability_type == "Visceral" %}checked{% endif %}>
+                                                <label for="visceral">Visceral</label><br>
+                                            </div>
+                                        </div>
+                                        <!-- Asignación Familiar -->
+                                        <h2>Asignación Familiar</h2>
+                                        <label for="familiar_allowance">Asignación familiar:</label>
+                                        <div>
+                                            <input type="radio" id="allowance_universal" name="familiar_allowance" value="Asignación Universal por Hijo" {{ "checked" if rider.familiar_allowance == "Asignación Universal por Hijo" else "" }}>
+                                            <label for="allowance_universal">Asignación Universal por hijo</label><br>
+                                            <input type="radio" id="allowance_disability" name="familiar_allowance" value="Por Hijo con Discapacidad" {{ "checked" if rider.familiar_allowance == "Por Hijo con Discapacidad" else "" }}>
+                                            <label for="allowance_disability">Por hijo con discapacidad</label><br>
+                                            <input type="radio" id="allowance_school" name="familiar_allowance" value="Ayuda Escolar" {% if rider.familiar_allowance == "Ayuda Escolar"%}checked{% endif %}>
+                                            <label for="allowance_school">Ayuda escolar</label><br>
+                                        </div>
+                            
+                                        <!-- Beneficiario de Pensión -->
+                                        <h2>Beneficiario de Pensión</h2>
+                                        <label for="pension">¿Es beneficiario de pensión?</label>
+                                        <div>
+                                            <input type="radio" id="pension_yes" name="pension" value="yes" {{ "checked" if rider.has_pension }} onclick="togglePensionFields()">
+                                            <label for="pension_yes">Sí</label>
+                                            <input type="radio" id="pension_no" name="pension" value="no" {{ "checked" if not rider.has_pension }} onclick="togglePensionFields()">
+                                            <label for="pension_no">No</label>
+                                        </div>
+                            
+                                        <div id="pension_fields">
+                                            <label for="pension_type">Si es beneficiario, indique tipo:</label>
+                                            <div>
+                                                <input type="radio" id="pension_national" name="pension_type" value="Nacional" {{ "checked" if rider.pension_type == "Nacional"}}>
+                                                <label for="pension_national">Nacional</label>
+                                                <input type="radio" id="pension_provincial" name="pension_type" value="Provincial" {{ "checked" if rider.pension_type == "Provincial"}}>
+                                                <label for="pension_provincial">Provincial</label>
+                                            </div>
+                                        </div>
+                            
+                                        <!-- Situación Previsional -->
+                                        <h2>Situación Previsional</h2>
+                                        <label for="health_insurance_number">Número de seguro de salud:</label>
+                                        <input class="form-control" type="text" id="health_insurance_number" name="health_insurance_number" value={{ rider.health_insurance_number }}>
+                            
+                                        <label for="has_guardianship">¿Posee tutela?</label>
+                                        <div>
+                                            <input type="radio" id="tutela_yes" name="has_guardianship" value="yes" {{"checked" if rider.has_guardianship}}>
+                                            <label for="tutela_yes">Sí</label>
+                                            <input type="radio" id="tutela_no" name="has_guardianship" value="no" {{"checked" if not rider.has_guardianship}}>
+                                            <label for="tutela_no">No</label>
+                                        </div>
+                            
+                                        <!-- Institución Escolar -->
+                                        <h2>Institución Escolar</h2>
+                                        <label for="scholar_institution_name">Institución Escolar:</label>
+                                        <input class="form-control" type="text" id="scholar_institution_name" name="scholar_institution_name" value={{rider.scholar_institution_name}}>
+                                        <label for="scholar_institution_address">Dirección de la institución:</label>
+                                        <input class="form-control" type="text" id="scholar_institution_address" name="scholar_institution_address" value={{rider.scholar_institution_address}}>
+                                        <label for="scholar_institution_phone">Teléfono de la institución:</label>
+                                        <input class="form-control" type="text" id="scholar_institution_phone" name="scholar_institution_phone" value={{rider.scholar_institution_phone}}>
+                                        <label for="scholar_institution_grade">Grado/Año actual del J&A:</label>
+                                        <input class="form-control" type="text" id="scholar_institution_grade" name="scholar_institution_grade" value={{rider.scholar_institution_grade}}>
+                                        <label for="scholar_institution_observations">Observaciones:</label>
+                                        <input class="form-control" type="text" id="scholar_institution_observations" name="scholar_institution_observations" value={{rider.scholar_institution_observations}}>
+                            
+                            
+                                        <!-- Profesionales que lo atienden -->
+                                        <label for="proffesionals_in_charge">Profesionales que lo atienden:</label>
+                                        <textarea class="form-control" id="proffesionals_in_charge" name="proffesionals_in_charge" value={{rider.proffesionals_in_charge}}></textarea>
+                            
+                                        <div class="form-group">
+                                            <label for="responsible_parties">Partes Responsables:</label>
+                                            <div id="responsible-parties-container">
+                                                {% for party in rider.responsible_parties %}
+                                                    <div class="form-group responsible-party">
+                                                        <input type="hidden" name="responsible_parties[{{ loop.index0 }}][id]" value="{{ party.id }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][relationship]">Relación:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][relationship]" value="{{ party.relationship }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][first_name]">Nombre:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][first_name]" value="{{ party.first_name }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][last_name]">Apellido:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][last_name]" value="{{ party.last_name }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][address]">Dirección:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][address]" value="{{ party.address }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][phone]">Teléfono:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][phone]" value="{{ party.phone }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][email]">Email:</label>
+                                                        <input type="email" class="form-control" name="responsible_parties[{{ loop.index0 }}][email]" value="{{ party.email }}">
+                                                        <label for="responsible_parties[{{ loop.index0 }}][scholar_level]">Nivel Escolar:</label>
+                                                        <label for="responsible_parties[{{ loop.index0 }}][scholar_level]">Nivel de escolaridad:</label>
+                                                        <select class="form-control" name="responsible_parties[{{ loop.index0 }}][scholar_level]" required>
+                                                            <option value="Primario" {% if party.scholar_level == "Primario" %}selected{% endif %}>Primario</option>
+                                                            <option value="Secundario" {% if party.scholar_level == "Secundario" %}selected{% endif %}>Secundario</option>
+                                                            <option value="Terciario" {% if party.scholar_level == "Terciario" %}selected{% endif %}>Terciario</option>
+                                                            <option value="Universitario" {% if party.scholar_level == "Universitario" %}selected{% endif %}>Universitario</option>
+                                                        </select>
+                                                        <label for="responsible_parties[{{ loop.index0 }}][occupation]">Ocupación:</label>
+                                                        <input type="text" class="form-control" name="responsible_parties[{{ loop.index0 }}][occupation]" value="{{ party.occupation }}">
+                                                        <button type="button" class="btn btn-danger remove-responsible-party">Eliminar</button>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                            <button type="button" class="btn btn-secondary" id="add-responsible-party">Agregar Parte Responsable</button>
+                                        </div>
+                                        {% if has_permission("rider_update") %}
+                                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="tab-pane fade {% if tab == 'documents' %}show active{% endif %}" id="documents" role="tabpanel" aria-labelledby="documents-tab">
+                        {% if has_permission("rider_index") %}
+                            <!-- Formulario de búsqueda y filtros para documentos -->
+                                <form method="get" action="{{ url_for('rider.get_rider', rider_id=rider.id) }}">
+                                    <input type="hidden" name="tab" value="documents">
+                                    <div class="form-group">
+                                        <label for="doc_query">Buscar:</label>
+                                        <input type="text" class="form-control" id="doc_query" name="doc_query" value="{{ request.args.get('doc_query', '') }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="doc_type">Tipo de Documento:</label>
+                                        <select class="form-control" id="doc_type" name="doc_type">
+                                            <option value="">Todos</option>
+                                            <option value="entrevista" {% if request.args.get('doc_type') == 'entrevista' %}selected{% endif %}>Entrevista</option>
+                                            <option value="evaluacion" {% if request.args.get('doc_type') == 'evaluacion' %}selected{% endif %}>Evaluación</option>
+                                            <option value="planificaciones" {% if request.args.get('doc_type') == 'planificaciones' %}selected{% endif %}>Planificaciones</option>
+                                            <option value="evolucion" {% if request.args.get('doc_type') == 'evolucion' %}selected{% endif %}>Evolución</option>
+                                            <option value="cronicas" {% if request.args.get('doc_type') == 'cronicas' %}selected{% endif %}>Crónicas</option>
+                                            <option value="documental" {% if request.args.get('doc_type') == 'documental' %}selected{% endif %}>Documental</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="order_by">Ordenar por:</label>
+                                        <select class="form-control" id="order_by" name="order_by">
+                                            <option value="title_asc" {% if request.args.get('order_by') == 'title_asc' %}selected{% endif %}>Título (Ascendente)</option>
+                                            <option value="title_desc" {% if request.args.get('order_by') == 'title_desc' %}selected{% endif %}>Título (Descendente)</option>
+                                            <option value="date_asc" {% if request.args.get('order_by') == 'date_asc' %}selected{% endif %}>Fecha (Ascendente)</option>
+                                            <option value="date_desc" {% if request.args.get('order_by') == 'date_desc' %}selected{% endif %}>Fecha (Descendente)</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Aplicar</button>
+                                </form>
+
+                                <!-- Tabla de documentos -->
+                                <table class="table mt-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Título</th>
+                                            <th>Fecha de Subida</th>
+                                            <th>Tipo</th>
+                                            <th>Operaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for document in documents.items %}
+                                        <tr>
+                                            <td>{{ document.title }}</td>
+                                            <td>{{ document.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>{{ document.type }}</td>
+                                            <td>
+                                                {% if has_permission("rider_destroy") %}
+                                                <form action="{{ url_for('rider.delete_document', document_id=document.id) }}" method="post" style="display:inline;">
+                                                    <input type="hidden" name="rider_id" value="{{ rider.id }}">
+                                                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                                                </form>
+                                                {% endif %}
+                                                {% if document.format == 'link' %}
+                                                <a href="{{ document.source }}" class="btn btn-info" target="_blank">Ir al Documento</a>
+                                                {% else %}
+                                                <a href="{{ url_for('rider.download_document', document_id=document.id) }}" class="btn btn-info">Descargar</a>
+                                                {% endif %}
+                                                {% if has_permission("rider_update") %}
+                                                <button type="button" class="btn btn-warning edit-document-btn" data-document-id="{{ document.id }}">Editar</button>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+
+                                <!-- Paginación -->
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        {% if documents.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('rider.get_rider', rider_id=rider.id, tab='documents', page=documents.prev_num, doc_query=request.args.get('doc_query'), doc_type=request.args.get('doc_type'), order_by=request.args.get('order_by')) }}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                                <span class="sr-only">Anterior</span>
+                                            </a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                                <span class="sr-only">Anterior</span>
+                                            </span>
+                                        </li>
+                                        {% endif %}
+                                        {% for page_num in documents.iter_pages() %}
+                                        <li class="page-item {% if page_num == documents.page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('rider.get_rider', rider_id=rider.id, tab='documents', page=page_num, doc_query=request.args.get('doc_query'), doc_type=request.args.get('doc_type'), order_by=request.args.get('order_by')) }}">{{ page_num }}</a>
+                                        </li>
+                                        {% endfor %}
+                                        {% if documents.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('rider.get_rider', rider_id=rider.id, tab='documents', page=documents.next_num, doc_query=request.args.get('doc_query'), doc_type=request.args.get('doc_type'), order_by=request.args.get('order_by')) }}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                                <span class="sr-only">Siguiente</span>
+                                            </a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                                <span class="sr-only">Siguiente</span>
+                                            </span>
+                                        </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                        {% endif %}
+                        {% if has_permission("rider_update") %}
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#uploadDocumentModal">Subir Documento o Enlace</button>
+                        {% endif %}
+                    </div>
+                    <!-- Modal para subir documentos -->
+                    <div class="modal fade" id="uploadDocumentModal" tabindex="-1" role="dialog" aria-labelledby="uploadDocumentModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <form action="{{ url_for('rider.upload_document', rider_id=rider.id) }}" method="post" enctype="multipart/form-data">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="uploadDocumentModalLabel">Subir Documento</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="form-group">
+                                            <label for="doc_title">Título del Documento</label>
+                                            <input type="text" class="form-control" id="doc_title" name="doc_title" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="doc_type">Tipo de Documento</label>
+                                            <select class="form-control" id="doc_type" name="doc_type" required>
+                                                <option value="entrevista">Entrevista</option>
+                                                <option value="evaluacion">Evaluación</option>
+                                                <option value="planificaciones">Planificaciones</option>
+                                                <option value="evolucion">Evolución</option>
+                                                <option value="cronicas">Crónicas</option>
+                                                <option value="documental">Documental</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="format">Formato</label>
+                                            <select class="form-control" id="format" name="format" required onchange="toggleSourceInput()">
+                                                <option value="file">Archivo</option>
+                                                <option value="link">Enlace</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" id="source-input-group">
+                                            <label for="source">Fuente</label>
+                                            <input type="file" class="form-control" id="source" name="source" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                                        <button type="submit" class="btn btn-primary">Subir</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>  
+                    <!-- Modal para editar documento -->
+                    <div class="modal fade" id="editDocumentModal" tabindex="-1" role="dialog" aria-labelledby="editDocumentModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <form id="editDocumentForm" method="POST" enctype="multipart/form-data">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editDocumentModalLabel">Editar Documento</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="form-group">
+                                            <label for="editDocTitle">Título</label>
+                                            <input type="text" class="form-control" id="editDocTitle" name="title" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editDocType">Tipo</label>
+                                            <select class="form-control" id="editDocType" name="type" required>
+                                                <option value="entrevista">Entrevista</option>
+                                                <option value="evaluacion">Evaluación</option>
+                                                <option value="planificaciones">Planificaciones</option>
+                                                <option value="evolucion">Evolución</option>
+                                                <option value="cronicas">Crónicas</option>
+                                                <option value="documental">Documental</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editDocFormat">Formato</label>
+                                            <select class="form-control" id="editDocFormat" name="format" required>
+                                                <option value="file">Archivo</option>
+                                                <option value="link">Enlace</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" id="editSourceInputGroup">
+                                            <label for="editDocSource">Fuente</label>
+                                            <input type="file" class="form-control" id="editDocSource" name="source">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="institutional-work" role="tabpanel" aria-labelledby="institutional-work-tab">
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                Trabajo en nuestra institución
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="{{ url_for('rider.register_job_proposal_route') }}">
+                                    <input type="hidden" name="rider_id" value="{{ rider.id }}">
+                                    <div class="form-group">
+                                        <label for="work_proposal">Propuesta de trabajo institucional:</label>
+                                        <select class="form-control" id="work_proposal" name="work_proposal" required>
+                                            <option>Hipoterapia</option>
+                                            <option>Monta Terapéutica</option>
+                                            <option>Deporte Ecuestre Adaptado</option>
+                                            <option>Actividades Recreativas</option>
+                                            <option>Equitación</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="condition">Condición:</label>
+                                        <select class="form-control" id="condition" name="condition" required>
+                                            <option>REGULAR</option>
+                                            <option>DE BAJA</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="location">SEDE:</label>
+                                        <select class="form-control" id="location" name="location" required>
+                                            <option>CASJ</option>
+                                            <option>HLP</option>
+                                            <option>OTRO</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="days">DÍA:</label>
+                                        <div id="days">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-monday" name="days" value="Lunes">
+                                                <label class="form-check-label" for="day-monday">Lunes</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-tuesday" name="days" value="Martes">
+                                                <label class="form-check-label" for="day-tuesday">Martes</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-wednesday" name="days" value="Miércoles">
+                                                <label class="form-check-label" for="day-wednesday">Miércoles</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-thursday" name="days" value="Jueves">
+                                                <label class="form-check-label" for="day-thursday">Jueves</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-friday" name="days" value="Viernes">
+                                                <label class="form-check-label" for="day-friday">Viernes</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-saturday" name="days" value="Sábado">
+                                                <label class="form-check-label" for="day-saturday">Sábado</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="day-sunday" name="days" value="Domingo">
+                                                <label class="form-check-label" for="day-sunday">Domingo</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="teacher">Profesor/a o Terapeuta:</label>
+                                        <select class="form-control" id="teacher" name="teacher" required>
+                                            {% for member in members %}
+                                                <option value="{{ member.id }}">{{ member.name }} {{ member.surname }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="horse_conductor">Conductor/a del Caballo:</label>
+                                        <select class="form-control" id="horse_conductor" name="horse_conductor" required>
+                                            {% for member in members %}
+                                                <option value="{{ member.id }}">{{ member.name }} {{ member.surname }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="horse">Caballo:</label>
+                                        <select class="form-control" id="horse" name="horse" required>
+                                            {% for horse in horses %}
+                                                <option value="{{ horse.id }}">{{ horse.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="assistant">Auxiliar de Pista:</label>
+                                        <select class="form-control" id="assistant" name="assistant" required>
+                                            {% for member in members %}
+                                                <option value="{{ member.id }}">{{ member.name }} {{ member.surname }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Registrar Propuesta</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+            {% else %}
+                <h2 class="mt-3">No se encontró el jinete/amazona solicitado.</h2>
+            {% endif %}
+
+
+        </div>
+
+        <!-- Enlace a Bootstrap CSS -->
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+        <!-- Enlace a jQuery y Bootstrap JS -->
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    </body>
+    <script>
+        function toggleSourceInput() {
+            var format = document.getElementById("format").value;
+            var sourceInputGroup = document.getElementById("source-input-group");
+            var sourceInput = document.getElementById("source");
+        
+            if (format === "file") {
+                sourceInputGroup.innerHTML = '<label for="source">Fuente</label><input type="file" class="form-control" id="source" name="source" required>';
+            } else {
+                sourceInputGroup.innerHTML = '<label for="source">Fuente</label><input type="text" class="form-control" id="source" name="source" required>';
+            }
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let responsiblePartyIndex = {{ rider.responsible_parties|length }};
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab') || 'general-info';
+            const tabElement = document.querySelector(`#${tab}-tab`);
+            const tabContent = document.querySelector(`#${tab}`);
+
+            if (tabElement && tabContent) {
+                // Desactivar todas las pestañas y contenidos
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    link.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Activar la pestaña y contenido correspondiente
+                tabElement.classList.add('active');
+                tabElement.setAttribute('aria-selected', 'true');
+                tabContent.classList.add('show', 'active');
+            }
+
+            document.getElementById("add-responsible-party").addEventListener("click", function() {
+                const container = document.getElementById("responsible-parties-container");
+                const newParty = document.createElement("div");
+                newParty.classList.add("form-group", "responsible-party");
+                newParty.innerHTML = `
+                    <label for="responsible_parties[${responsiblePartyIndex}][relationship]">Relación:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][relationship]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][first_name]">Nombre:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][first_name]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][last_name]">Apellido:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][last_name]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][address]">Dirección:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][address]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][phone]">Teléfono:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][phone]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][email]">Email:</label>
+                    <input type="email" class="form-control" name="responsible_parties[${responsiblePartyIndex}][email]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][scholar_level]">Nivel Escolar:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][scholar_level]">
+                    <label for="responsible_parties[${responsiblePartyIndex}][occupation]">Ocupación:</label>
+                    <input type="text" class="form-control" name="responsible_parties[${responsiblePartyIndex}][occupation]">
+                    <button type="button" class="btn btn-danger remove-responsible-party">Eliminar</button>
+                `;
+                container.appendChild(newParty);
+                responsiblePartyIndex++;
+            });
+
+            document.getElementById("responsible-parties-container").addEventListener("click", function(event) {
+                if (event.target.classList.contains("remove-responsible-party")) {
+                    event.target.closest(".responsible-party").remove();
+                }
+            });
+
+            const searchTitleInput = document.getElementById('search-title');
+            const searchTypeSelect = document.getElementById('search-type');
+            const clearFiltersButton = document.getElementById('clear-filters');
+            const sortTitleButton = document.getElementById('sort-title');
+            const sortDateButton = document.getElementById('sort-date');
+            const documentsTableBody = document.getElementById('documents-table-body');
+
+            let documents = [...documentsTableBody.querySelectorAll('tr')];
+            let sortOrder = {
+                title: 'asc',
+                date: 'asc'
+            };
+
+            function filterDocuments() {
+                const searchTitle = searchTitleInput.value.toLowerCase();
+                const searchType = searchTypeSelect.value;
+
+                documents.forEach(doc => {
+                    const title = doc.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                    const type = doc.querySelector('td:nth-child(3)').textContent.toLowerCase();
+
+                    const matchesTitle = title.includes(searchTitle);
+                    const matchesType = !searchType || type === searchType;
+
+                    if (matchesTitle && matchesType) {
+                        doc.style.display = '';
+                    } else {
+                        doc.style.display = 'none';
+                    }
+                });
+            }
+
+            function sortDocuments(criteria) {
+                const order = sortOrder[criteria];
+                documents.sort((a, b) => {
+                    const aValue = a.querySelector(`td:nth-child(${criteria === 'title' ? 1 : 2})`).textContent;
+                    const bValue = b.querySelector(`td:nth-child(${criteria === 'title' ? 1 : 2})`).textContent;
+
+                    if (aValue < bValue) return order === 'asc' ? -1 : 1;
+                    if (aValue > bValue) return order === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                sortOrder[criteria] = order === 'asc' ? 'desc' : 'asc';
+
+                documents.forEach(doc => documentsTableBody.appendChild(doc));
+            }
+
+            searchTitleInput.addEventListener('input', filterDocuments);
+            searchTypeSelect.addEventListener('change', filterDocuments);
+            clearFiltersButton.addEventListener('click', () => {
+                searchTitleInput.value = '';
+                searchTypeSelect.value = '';
+                filterDocuments();
+            });
+            sortTitleButton.addEventListener('click', () => sortDocuments('title'));
+            sortDateButton.addEventListener('click', () => sortDocuments('date'));
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const editDocumentModal = new bootstrap.Modal(document.getElementById('editDocumentModal'));
+            const editDocumentForm = document.getElementById('editDocumentForm');
+            const editDocTitle = document.getElementById('editDocTitle');
+            const editDocType = document.getElementById('editDocType');
+            const editDocFormat = document.getElementById('editDocFormat');
+            const editSourceInputGroup = document.getElementById('editSourceInputGroup');
+            const editDocSource = document.getElementById('editDocSource');
+
+            document.querySelectorAll('.edit-document-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const documentId = this.dataset.documentId;
+                    fetch(`/rider/documents/${documentId}/edit`)
+                        .then(response => response.json())
+                        .then(data => {
+                            editDocumentForm.action = `/rider/documents/${documentId}/edit`;
+                            editDocTitle.value = data.title;
+                            editDocType.value = data.type;
+                            editDocFormat.value = data.format;
+                            if (editDocFormat.value === "file") {
+                                editDocFormat.innerHTML = '<option value="file" selected>Archivo</option><option value="link" disabled>Enlace</option>';
+                                editSourceInputGroup.innerHTML = '<label for="editDocSource">Fuente</label><input type="file" class="form-control" id="editDocSource" name="source">';
+                            } else {
+                                editDocFormat.innerHTML = '<option value="file" disabled>Archivo</option><option value="link" selected>Enlace</option>';
+                                editSourceInputGroup.innerHTML = '<label for="editDocSource">Fuente</label><input type="text" class="form-control" id="editDocSource" name="source">';
+                            }
+                            editDocumentModal.show();
+                        });
+                });
+            });
+
+        });
+
+        function toggleOtherInput() {
+            var select = document.getElementById("disability_name");
+            var otherInput = document.getElementById("other_diagnosis_container");
+        
+            if (select.value === "OTRO") {
+              otherInput.style.display = "block";
+            } else {
+              otherInput.style.display = "none";
+            }
+        }
+    
+        const scholarshipYes = document.getElementById('scholarship_yes');
+        const scholarshipPercentage = document.getElementById('scholarship_percentage');
+    
+        scholarshipYes.addEventListener('change', function() {
+            scholarshipPercentage.required = !scholarshipPercentage.required;
+        });
+    
+        const pensionYes = document.getElementById('pension_yes');
+        const pensionType = document.querySelectorAll('input[name="pension_type"]');
+    
+        pensionYes.addEventListener('change', function() {
+            pensionType.forEach(type => type.required = !type.required);
+        });
+    
+        function togglePercentage(show) {
+            const percentageContainer = document.getElementById('scholarship_percentage_container');
+            const percentageInput = document.getElementById('scholarship_percentage');
+            if (show) {
+                percentageContainer.style.display = 'block';  
+            } else {
+                percentageContainer.style.display = 'none';  
+                percentageInput.value = ''; 
+                percentageInput.required = false; 
+            }
+        }
+    
+        function toggleDisabilityFields() {
+            const isCertificateYes = document.getElementById('disability_certificate_yes').checked;
+            const disabilityFields = document.getElementById('disability_fields');
+            disabilityFields.style.display = isCertificateYes ? 'block' : 'none';
+            if (!isCertificateYes) {
+                document.getElementById('disability_certificate_number').value = '';
+                document.getElementById('disability_certificate_number').required = false;
+                document.getElementById('disability_certificate_date').value = '';
+                document.getElementById('disability_certificate_date').required = false;
+            } else {
+                document.getElementById('disability_certificate_number').required = true;
+                document.getElementById('disability_certificate_date').required = true;
+            }
+        }
+    
+        function toggleOtherInput() {
+            const diagnosisSelect = document.getElementById('disability_name');
+            const otherDiagnosisContainer = document.getElementById('other_diagnosis_container');
+            otherDiagnosisContainer.style.display = diagnosisSelect.value === 'OTRO' ? 'block' : 'none';
+            if (diagnosisSelect.value !== 'OTRO') {
+                document.getElementById('other_diagnosis').value = '';
+            } else {
+                document.getElementById('other_diagnosis').required = true;
+            }
+        }
+    
+        function togglePensionFields() {
+            const isPensionYes = document.getElementById('pension_yes').checked;
+            const pensionFields = document.getElementById('pension_fields');
+            pensionFields.style.display = isPensionYes ? 'block' : 'none';
+            if (!isPensionYes) {
+                document.querySelectorAll('input[name="pension_type"]').forEach(input => {
+                    input.checked = false;
+                    input.required = false;
+                });
+            } else {
+                document.querySelectorAll('input[name="pension_type"]').forEach(input => {
+                    input.required = true;
+                });
+            }
+        }
+
+    </script>
+{% endblock %}

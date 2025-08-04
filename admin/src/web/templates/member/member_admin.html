@@ -1,0 +1,483 @@
+{% extends "layout.html" %}
+
+{% block title %}Administración de Miembros{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center;">
+    <h1 style="margin-bottom: 20px;">Administración de Miembros</h1>
+
+    <form method="GET" action="{{ url_for('members.member_admin') }}" class="form-inline mb-3">
+        <div class="form-group">
+            <label for="query">Buscar:</label>
+            <input type="text" name="query" id="query" class="form-control" placeholder="Buscar" value="{{ query or '' }}">
+        </div>
+
+        <div class="form-group mx-2">
+            <label for="search_method">Buscar por:</label>
+            <select name="search_method" id="search_method" class="form-control">
+                <option value="Name" {% if search_method == 'Name' %}selected{% endif %}>Nombre</option>
+                <option value="Surname" {% if search_method == 'Surname' %}selected{% endif %}>Apellido</option>
+                <option value="DNI" {% if search_method == 'DNI' %}selected{% endif %}>DNI</option>
+                <option value="Email" {% if search_method == 'Email' %}selected{% endif %}>Email</option>
+            </select>
+        </div>
+
+        <div class="form-group mx-2">
+            <label for="order_method">Ordenar por:</label>
+            <select name="order_method" id="order_method" class="form-control">
+                <option value="name_asc" {% if order_method == 'name_asc' %}selected{% endif %}>Nombre Ascendente</option>
+                <option value="name_desc" {% if order_method == 'name_desc' %}selected{% endif %}>Nombre Descendente</option>
+                <option value="surname_asc" {% if order_method == 'surname_asc' %}selected{% endif %}>Apellido Ascendente</option>
+                <option value="surname_desc" {% if order_method == 'surname_desc' %}selected{% endif %}>Apellido Descendente</option>
+                <option value="date_asc" {% if order_method == 'date_asc' %}selected{% endif %}>Fecha Creación Ascendente</option>
+                <option value="date_desc" {% if order_method == 'date_desc' %}selected{% endif %}>Fecha Creación Descendente</option>
+            </select>
+        </div>
+
+        <div class="form-group mx-2">
+            <label for="position_filter">Tipo de Puesto:</label>
+            <select name="position_filter" id="position_filter" class="form-control">
+                <option value="">Todos</option>
+                <option value="Administrativo" {% if position_filter == 'Administrativo' %}selected{% endif %}>Administrativo</option>
+                <option value="Terapeuta" {% if position_filter == 'Terapeuta' %}selected{% endif %}>Terapeuta</option>
+                <option value="Conductor" {% if position_filter == 'Conductor' %}selected{% endif %}>Conductor</option>
+                <option value="Auxiliar de Pista" {% if position_filter == 'Auxiliar de Pista' %}selected{% endif %}>Auxiliar de Pista</option>
+                <option value="Herrero" {% if position_filter == 'Herrero' %}selected{% endif %}>Herrero</option>
+                <option value="Veterinario" {% if position_filter == 'Veterinario' %}selected{% endif %}>Veterinario</option>
+                <option value="Entrenador de caballos" {% if position_filter == 'Entrenador de caballos' %}selected{% endif %}>Entrenador de caballos</option>
+                <option value="Domador" {% if position_filter == 'Domador' %}selected{% endif %}>Domador</option>
+                <option value="Profesor de Equitación" {% if position_filter == 'Profesor de Equitación' %}selected{% endif %}>Profesor de Equitación</option>
+                <option value="Docente de Capacitación" {% if position_filter == 'Docente de Capacitación' %}selected{% endif %}>Docente de Capacitación</option>
+                <option value="Auxiliar de mantenimiento" {% if position_filter == 'Auxiliar de mantenimiento' %}selected{% endif %}>Auxiliar de mantenimiento</option>
+                <option value="Otro" {% if position_filter == 'Otro' %}selected{% endif %}>Otro</option>
+                
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary mx-2">Filtrar</button>
+        <a href="{{ url_for('members.member_admin') }}" class="btn btn-secondary mx-2">Reiniciar</a>
+    </form>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div>
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                        {{ mensaje }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% if error %}
+        <div id="alertModal" style="display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); z-index: 1000;">
+            <h2 style="margin: 0 0 10px 0;">Error de Validación</h2>
+            <p id="alertMessage">{{ error }}</p>
+            <button onclick="closeAlert()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;">Cerrar</button>
+        </div>
+        <div id="alertOverlay" style="display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 999;"></div>
+    {% endif %}
+
+    {% if DniError %}
+        <div id="alertModal" style="display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); z-index: 1000;">
+            <h2 style="margin: 0 0 10px 0;">Error de Validación</h2>
+            <p id="alertMessage">{{ DniError }}</p>
+            <button onclick="closeAlert()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;">Cerrar</button>
+        </div>
+        <div id="alertOverlay" style="display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 999;"></div>
+    {% endif %}
+
+    {% if EmailError %}
+        <div id="alertModal" style="display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); z-index: 1000;">
+            <h2 style="margin: 0 0 10px 0;">Error de Validación</h2>
+            <p id="alertMessage">{{ EmailError }}</p>
+            <button onclick="closeAlert()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;">Cerrar</button>
+        </div>
+        <div id="alertOverlay" style="display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 999;"></div>
+    {% endif %}
+
+    <table style="margin: 0 auto; width: 90%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Nombre</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Apellido</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">DNI</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Email</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Puesto Laboral</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Fecha de Inicio</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in members %}
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.name }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.surname }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.dni }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.email }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.job.description }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ member.start_date }}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 10px;"> <!-- Contenedor para los botones -->
+                        <button type="button" onclick="openEditModal('{{ member.dni }}', '{{ member.name }}', '{{ member.surname }}', '{{ member.email }}', '{{ member.address }}', '{{ member.phone_number }}', '{{ member.locality }}', '{{ member.start_date }}', '{{ member.end_date }}', '{{ member.emergency_contact_name }}', '{{ member.emergency_contact_phone }}', '{{ member.health_insurance }}', '{{ member.health_insurance_number }}', '{{ member.condicion }}', '{{ member.active }}','{{ member.profession_id }}', '{{ member.job_id }}' ,'{{ member.cv }}', '{{ member.copy_dni }}', '{{ member.degree }}')" class="button-style" style="padding: 5px 10px;">Editar</button>
+                        
+                        <form class="eliminar-form" action="{{ url_for('members.delete_member', id=member.id) }}" method="post" style="display: inline;">
+                            <button type="submit" class="button-style" style="padding: 5px 10px;">Eliminar</button>
+                        </form>
+                        
+                        <a href="{{ url_for('members.view_member', member_id=member.id) }}" class="btn btn-primary" style="padding: 5px 10px;">Ver</a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="padding: 10px; text-align: center;">No hay miembros registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('members.member_admin', page=pagination.page - 1, query=query, search_method=search_method, order_method=order_method) }}">
+                    Anterior
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <a class="page-link">Anterior</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <a class="page-link">Página {{ pagination.page }} de {{ pagination.pages }}</a>
+            </li>
+
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('members.member_admin', page=pagination.page + 1, query=query, search_method=search_method, order_method=order_method) }}">
+                    Siguiente
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <a class="page-link">Siguiente</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div style="margin-top: 20px;"></div>
+    <button onclick="openMemberForm()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;">Agregar Nuevo Miembro</button>
+
+    <div id="memberFormModal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-height: 80%; overflow-y: auto;">
+        <h2>Agregar Nuevo Miembro</h2>
+        <form id="memberForm" action="{{ url_for('members.create_member') }}" method="post" onsubmit="return validateDates()" enctype="multipart/form-data">
+            <div style="margin-bottom: 10px;">
+                <label for="name">Nombre:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="surname">Apellido:</label>
+                <input type="text" id="surname" name="surname" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="dni">DNI:</label>
+                <input type="text" id="dni" name="dni" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="address">Dirección:</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="phone_number">Teléfono:</label>
+                <input type="text" id="phone_number" name="phone_number" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="locality">Localidad:</label>
+                <input type="text" id="locality" name="locality" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="start_date">Fecha de Inicio:</label>
+                <input type="date" id="start_date" name="start_date" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="end_date">Fecha de Fin:</label>
+                <input type="date" id="end_date" name="end_date">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="emergency_contact_name">Nombre de Contacto de Emergencia:</label>
+                <input type="text" id="emergency_contact_name" name="emergency_contact_name" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="emergency_contact_phone">Teléfono de Contacto de Emergencia:</label>
+                <input type="text" id="emergency_contact_phone" name="emergency_contact_phone" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="health_insurance">Obra Social:</label>
+                <input type="text" id="health_insurance" name="health_insurance" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="health_insurance_number">Número de Obra Social:</label>
+                <input type="text" id="health_insurance_number" name="health_insurance_number" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="editCondicion">Condición:</label>
+                <select id="editCondicion" name="condicion" required>
+                    <option value="">Seleccionar</option>
+                    <option value="Voluntario">Voluntario</option>
+                    <option value="Personal Rentado">Personal Rentado</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="editActive">Activo:</label>
+                <input type="checkbox" id="editActive" name="active" value="1">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="editProfessionId">Profesión:</label>
+                <select id="editProfessionId" name="profession_id" required>
+                    <option value="">Seleccionar</option>
+                    {% for profession in professions %}
+                    <option value="{{ profession.id }}">{{ profession.description }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="editJobId">Puesto:</label>
+                <select id="editJobId" name="job_id" required>
+                    <option value="">Seleccionar</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.description }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="cv">Curriculum:</label>
+                <input type="file" name="cv" accept="application/pdf">
+            </div>
+            <div>
+                <label for="copy_dni">Copia DNI:</label>
+                <input type="file" name="copy_dni" accept="application/pdf">
+            </div>
+            <div>
+                <label for="degree">Titulo:</label>
+                <input type="file" name="degree" accept="application/pdf">
+            </div>
+
+            <div>
+                <label for="linked_user_id">Usuario Vinculado:</label>
+                <select class="form-control" id="linked_user_id" name="linked_user_id" required>
+                    <option value="Ninguno">Ninguno</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.email }}</option>
+                {% endfor %}  
+                </select>
+            </div>
+
+            <div style="text-align: right;">
+                <button type="button" onclick="closeMemberForm()" style="padding: 5px 10px; margin-right: 10px;">Cancelar</button>
+                <button type="submit" style="padding: 5px 10px; background-color: #007bff; color: white; border: none; cursor: pointer;">Guardar</button>
+            </div>
+            
+        </form>
+    </div>
+
+    <div id="editMemberModal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-height: 80%; overflow-y: auto;">
+        <h2>Editar Miembro</h2>
+        <form id="editMemberForm" action="{{ url_for('members.update_member') }}" method="post" onsubmit="return validateDates()" enctype="multipart/form-data">
+            
+            <div style="margin-bottom: 10px;">
+                <label for="edit_name">Nombre:</label>
+                <input type="text" id="edit_name" name="name" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_surname">Apellido:</label>
+                <input type="text" id="edit_surname" name="surname" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_dni">Dni:</label>
+                <input type="text" id="edit_dni" name="dni" readonly>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_email">Email:</label>
+                <input type="email" id="edit_email" name="email" readonly>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_address">Dirección:</label>
+                <input type="text" id="edit_address" name="address" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_phone_number">Teléfono:</label>
+                <input type="text" id="edit_phone_number" name="phone_number" required> 
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_locality">Localidad:</label>
+                <input type="text" id="edit_locality" name="locality" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_start_date">Fecha de Inicio:</label>
+                <input type="date" id="edit_start_date" name="start_date" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_end_date">Fecha de Fin:</label>
+                <input type="date" id="edit_end_date" name="end_date">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_emergency_contact_name">Nombre de Contacto de Emergencia:</label>
+                <input type="text" id="edit_emergency_contact_name" name="emergency_contact_name" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_emergency_contact_phone">Teléfono de Contacto de Emergencia:</label>
+                <input type="text" id="edit_emergency_contact_phone" name="emergency_contact_phone" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_health_insurance">Obra Social:</label>
+                <input type="text" id="edit_health_insurance" name="health_insurance" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_health_insurance_number">Número de Obra Social:</label>
+                <input type="text" id="edit_health_insurance_number" name="health_insurance_number" required>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_condicion">Condición:</label>
+                <select id="edit_condicion" name="condicion" required>
+                    <option value="">Seleccionar</option>
+                    <option value="Voluntario">Voluntario</option>
+                    <option value="Personal Rentado">Personal Rentado</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_active">Activo:</label>
+                <input type="checkbox" id="edit_active" name="active" >
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_profession_id">Profesión:</label>
+                <select id="edit_profession_id" name="profession_id" required>
+                    <option value="">Seleccionar</option>
+                    {% for profession in professions %}
+                    <option value="{{ profession.id }}">{{ profession.description }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="edit_job_id">Puesto:</label>
+                <select id="edit_job_id" name="job_id" required>
+                    <option value="">Seleccionar</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.description }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <input type="file" id="edit_cv" name="cv" accept="application/pdf">
+            <input type="file" id="edit_copy_dni" name="copy_dni" accept="application/pdf">
+            <input type="file" id="edit_degree" name="degree" accept="application/pdf">
+
+            <div>
+                <label for="linked_user_id">Usuario Vinculado:</label>
+                <select class="form-control" id="linked_user_id" name="linked_user_id" required>
+                    <option value="Ninguno">Ninguno</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}" >{{ user.email }}</option>
+                {% endfor %}  
+                </select>
+            </div>
+
+            <button type="submit" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; cursor: pointer;">Actualizar</button>
+            <button type="button" onclick="closeEditMemberForm()" style="padding: 10px 20px; background-color: #dc3545; color: white; border: none; cursor: pointer;">Cancelar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openMemberForm() {
+        document.getElementById('memberFormModal').style.display = 'block';
+    }
+
+    function closeMemberForm() {
+        document.getElementById("memberFormModal").style.display = "none";
+    }
+
+    function closeAlert() {
+        document.getElementById('alertModal').style.display = 'none';
+        document.getElementById('alertOverlay').style.display = 'none';
+    }
+    function showAlert(message) {
+        document.getElementById('alertMessage').textContent = message;
+        document.getElementById('alertModal').style.display = 'block';
+        document.getElementById('alertOverlay').style.display = 'block';
+    }
+
+    
+
+    function openEditModal(dni, name, surname, email, address, phone_number, locality, start_date, end_date, emergency_contact_name, emergency_contact_phone, health_insurance, health_insurance_number, condicion, active, profession_id, job_id, cv, copy_dni, degree) {
+        document.getElementById('edit_dni').value = dni;
+        document.getElementById('edit_name').value = name;
+        document.getElementById('edit_surname').value = surname;
+        document.getElementById('edit_email').value = email;
+        document.getElementById('edit_address').value = address;
+        document.getElementById('edit_phone_number').value = phone_number;
+        document.getElementById('edit_locality').value = locality;
+        document.getElementById('edit_start_date').value = start_date;
+        document.getElementById('edit_end_date').value = end_date;
+        document.getElementById('edit_emergency_contact_name').value = emergency_contact_name;
+        document.getElementById('edit_emergency_contact_phone').value = emergency_contact_phone;
+        document.getElementById('edit_health_insurance').value = health_insurance;
+        document.getElementById('edit_health_insurance_number').value = health_insurance_number;
+        document.getElementById('edit_condicion').value = condicion;
+        document.getElementById('edit_active').value = active;
+        document.getElementById('edit_profession_id').value = profession_id;
+        document.getElementById('edit_job_id').value = job_id;
+
+
+        document.getElementById('editMemberModal').style.display = 'block';
+    }
+
+    function closeEditMemberForm() {
+        document.getElementById('editMemberModal').style.display = 'none';
+    }
+
+    function validateDates() {
+        var startDate = document.getElementById('start_date').value;
+        var endDate = document.getElementById('end_date').value;
+        
+        if (endDate && new Date(startDate) > new Date(endDate)) {
+            alert('La fecha de fin debe ser posterior a la fecha de inicio.');
+            return false;
+        }
+        return true;
+}
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const dniField = document.getElementById('dni');
+        dniField.addEventListener('input', function() {
+            if (isNaN(this.value)) {
+                alert('Por favor, ingresa solo caracteres numéricos para el DNI.');
+                this.value = '';
+            }
+        });
+
+        const emergencyPhoneField = document.getElementById('emergency_contact_phone');
+        emergencyPhoneField.addEventListener('input', function() {
+            if (isNaN(this.value)) {
+                alert('Por favor, ingresa solo caracteres numéricos para el teléfono de contacto de emergencia.');
+                this.value = '';
+            }
+        });
+    });
+
+    
+
+    
+</script>
+
+</body>
+</html>
+{% endblock %}

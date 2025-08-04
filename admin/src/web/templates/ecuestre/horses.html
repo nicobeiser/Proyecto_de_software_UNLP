@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block title %}Listar Caballos{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="d-flex flex-column flex-lg-row justify-content-between mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            {% if has_permission("ecuestre_new") %}
+            <a href="{{ url_for('ecuestre.horses') }}" class="btn btn-primary me-2">Registrar Caballo</a>
+            {% endif %}
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">Inicio</a>
+        </div>
+    </div>
+
+    
+    <form class="d-flex flex-column flex-sm-row mb-2 mb-lg-0" action="{{ url_for('horses.list_horses') }}" method="get">
+        <div id="search-field" class="me-2 mb-2 mb-sm-0">
+            {% if search_method == 'Name' or search_method is none %}
+            <input class="form-control" type="search" placeholder="Buscar por Nombre" name="query" value="{{ query if query is not none else '' }}" style="width: 300px;">
+            {% elif search_method == 'TypeJyA' %}
+                <select class="form-select" name="query" style="width: 300px;">
+                    <option value="Hipoterapia" {% if query == 'Hipoterapia' %}selected{% endif %}>Hipoterapia</option>
+                    <option value="monta_terapeutica" {% if query == 'monta_terapeutica' %}selected{% endif %}>Monta Terapéutica</option>
+                    <option value="deporte_ecuestre_adaptado" {% if query == 'deporte_ecuestre_adaptado' %}selected{% endif %}>Deporte Ecuestre Adaptado</option>
+                    <option value="actividades_recreativas" {% if query == 'actividades_recreativas' %}selected{% endif %}>Actividades Recreativas</option>
+                    <option value="equitacion" {% if query == 'equitacion' %}selected{% endif %}>Equitación</option>
+                </select>
+            {% endif %}
+        </div>
+
+        
+        <!-- Selector de método de búsqueda -->
+        <select class="form-select me-2 mb-2 mb-sm-0" name="search_method" id="search-method" onchange="changeSearchField()">
+            <option value="Name" {% if search_method == 'Name' %}selected{% endif %}>Nombre</option>
+            <option value="TypeJyA" {% if search_method == 'TypeJyA' %}selected{% endif %}>Tipo JyA</option>
+        </select>
+
+         <!-- Selector de método de ordenación -->
+         <select class="form-select me-2 mb-2 mb-sm-0" name="order_method">
+            <option value="name_asc" {% if order_method == 'name_asc' %}selected{% endif %}>Nombre Ascendente</option>
+            <option value="name_desc" {% if order_method == 'name_desc' %}selected{% endif %}>Nombre Descendente</option>
+            <option value="birth_date_asc" {% if order_method == 'birth_date_asc' %}selected{% endif %}>Fecha de Nacimiento Ascendente</option>
+            <option value="birth_date_desc" {% if order_method == 'birth_date_desc' %}selected{% endif %}>Fecha de Nacimiento Descendente</option>
+            <option value="entry_date_asc" {% if order_method == 'entry_date_asc' %}selected{% endif %}>Fecha de Ingreso Ascendente</option>
+            <option value="entry_date_desc" {% if order_method == 'entry_date_desc' %}selected{% endif %}>Fecha de Ingreso Descendente</option>
+            <option value="veterinary_record" {% if order_method == 'veterinary_record_asc' %}selected{% endif %}>Registro Veterinario Ascendente</option>
+            <option value="veterinary_record_desc" {% if order_method == 'veterinary_record_desc' %}selected{% endif %}>Registro Veterinario Descendente</option>
+            <option value="photo_asc" {% if order_method == 'photo_asc' %}selected{% endif %}>Foto de Perfil Ascendente</option>
+            <option value="photo_desc" {% if order_method == 'photo_desc' %}selected{% endif %}>Foto de Perfil Descendente</option>
+            <option value="planning_asc" {% if order_method == 'planning_asc' %}selected{% endif %}>Planificacion Ascendente</option>
+            <option value="planning_desc" {% if order_method == 'planning_desc' %}selected{% endif %}>Planificacion Descendente</option>
+        </select>
+
+
+
+
+        <button class="btn btn-outline-success" type="submit">Buscar</button>
+    </form>
+</div>
+
+<script>
+    function changeSearchField() {
+        const searchMethod = document.getElementById('search-method').value;
+        const searchFieldDiv = document.getElementById('search-field');
+        
+        if (searchMethod === 'Name') {
+            searchFieldDiv.innerHTML = `
+                <input class="form-control" type="search" placeholder="Buscar por Nombre" name="query" style="width: 300px;">
+            `;
+        } else if (searchMethod === 'TypeJyA') {
+            searchFieldDiv.innerHTML = `
+                <select class="form-select" name="query" style="width: 300px;">
+                    <option value="Hipoterapia">Hipoterapia</option>
+                    <option value="monta_terapeutica">Monta Terapéutica</option>
+                    <option value="deporte_ecuestre_adaptado">Deporte Ecuestre Adaptado</option>
+                    <option value="actividades_recreativas">Actividades Recreativas</option>
+                    <option value="equitacion">Equitación</option>
+                </select>
+            `;
+        }
+    }
+</script>
+
+
+        <div class="table-responsive">
+          
+            <table class="table table-striped">
+                
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Fecha Nacimiento</th>
+                        <th>Sexo</th>
+                        <th>Raza</th>
+                        <th>Pelaje</th>
+                        <th>Compra/Donación</th>
+                        <th>Fecha Ingreso</th>
+                        <th>Informacion Adicional</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+               
+                <tbody>
+                    
+                    {% if horses | length > 0 %}
+                    <tr><td colspan="15"></tr>
+                        {% for horse in horses %}
+                        <tr>
+                            <td>{{ horse.name }}</td>
+                            <td>{{ horse.birth_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ horse.gender | default('Desconocido') }}</td>
+                            <td>{{ horse.breed | default('Raza no especificada') }}</td>
+                            <td>{{ horse.fur | default('Pelaje no especificado') }}</td>
+                            <td>{{ horse.buy_or_rent | default('Compra/Donación no especificada') }}</td>
+                            <td>{{ horse.entry_date.strftime('%Y-%m-%d') | default('Fecha de ingreso no disponible') }}</td>
+                            <td>
+                                {% if has_permission("ecuestre_show")  %}
+                                <a href="{{ url_for('ecuestre.extra_info', horse_id=horse.id) }}">Ver información adicional</a>
+                                {% endif %}
+                            </td>
+                                <td>
+                                    {% if has_permission("ecuestre_destroy") %}
+                                    <a href="{{ url_for('ecuestre.delete_horse', horse_id=horse.id) }}" data-action="delete" data-id="{{ horse.id }}" class="btn btn-danger me-2">Eliminar</a>
+                                    {% endif %}
+                                    {% if has_permission("ecuestre_update") %}
+                                    <a href="{{ url_for('ecuestre.edit_horse', horse_id=horse.id) }}" data-action="edit" data-id="{{ horse.id }}" class="btn btn-warning me-2">Editar</a>
+                                    {% endif %}
+                            
+                                </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="15">No hay caballos disponibles</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+
+
+
+        {% if pagination %}
+            <ul class="pagination">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('horses.list_horses', page=pagination.prev_num, query=query, search_method=search_method, order_method=order_method) }}">Anterior</a>
+                </li>
+                {% for page_num in pagination.iter_pages() %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('horses.list_horses', page=page_num, query=query, search_method=search_method, order_method=order_method) }}">{{ page_num }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('horses.list_horses', page=pagination.next_num, query=query, search_method=search_method, order_method=order_method) }}">Siguiente</a>
+                </li>
+            </ul>
+        {% endif %}
+   
+
+{% endblock content %}

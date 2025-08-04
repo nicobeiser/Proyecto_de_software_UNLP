@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalles de la consulta{% endblock %}
+
+{% block content %}
+    <h1>Detalles de la consulta</h1>
+    
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Nombre:</strong> {{ issue.name or "N/A" }}</p>
+            <p><strong>Email:</strong> {{ issue.email or "N/A" }}</p>
+            <p><strong>Comentario:</strong> {{ issue.comment or "N/A" }}</p>
+            <p><strong>Estado:</strong> {{ issue.status }}</p>
+            <p><strong>Mensaje:</strong> {{ issue.message or "N/A" }}</p>
+            <p><strong>Fecha de creación:</strong> {{ issue.created_at.strftime('%Y-%m-%d') }}</p>
+            <p><strong>Última actualización:</strong> {{ issue.updated_at.strftime('%Y-%m-%d') }}</p>
+        </div>
+        <div class="card-footer">
+            <a href="{{ url_for('contact.check_issues') }}" class="btn btn-primary">Volver al listado</a>
+        </div>
+    </div>
+{% endblock content %}

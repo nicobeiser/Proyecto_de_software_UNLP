@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+
+{% block title %}J&A{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<body>
+    <div class="container mt-5">
+        <!-- Opciones en la parte superior -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Listado de J&A</h3>
+            <div>
+                <a href="{{ url_for('payment.list_payments') }}" class="btn btn-primary me-2">Registro de Cobros</a>
+                {% if has_permission("rider_new") %}
+                <a href="{{ url_for('rider.register_form') }}" class="btn btn-primary me-2">Registrar J&A</a>
+                {% endif %}
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Inicio</a>
+            </div>
+        </div>
+
+        {% if has_permission("rider_index") %}
+
+        <!-- Formulario de búsqueda y ordenación en una sola fila -->
+        <form method="get" action="{{ url_for('rider.list_riders') }}">
+            <div class="form-group">
+                <label for="query">Buscar:</label>
+
+                <input type="text" class="form-control" id="query" name="query" value="{{ query if query else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="search_method">Buscar por:</label>
+                <select class="form-control" id="search_method" name="search_method">
+                    <option value="first_name" {% if search_method == "first_name" %}selected{% endif %}>Nombre</option>
+                    <option value="last_name" {% if search_method == "last_name" %}selected{% endif %}>Apellido</option>
+                    <option value="id" {% if search_method == "dni" %}selected{% endif %}>DNI</option>
+                    <option value="proffesionals_in_charge" {% if search_method == "proffesionals_in_charge" %}selected{% endif %}>Profesionales que lo atienden</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="order_method">Ordenar por:</label>
+                <select class="form-control" id="order_method" name="order_method">
+                    <option value="first_name_asc" {% if order_method == "first_name_asc" %}selected{% endif %}>Nombre (Ascendente)</option>
+                    <option value="first_name_desc" {% if order_method == "first_name_desc" %}selected{% endif %}>Nombre (Descendente)</option>
+                    <option value="last_name_asc" {% if order_method == "last_name_asc" %}selected{% endif %}>Apellido (Ascendente)</option>
+                    <option value="last_name_desc" {% if order_method == "last_name_desc" %}selected{% endif %}>Apellido (Descendente)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <!-- Tabla de riders -->
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>DNI</th>
+                        <th>Profesionales que lo atienden</th>
+                        <th>Ciudad</th>
+                        <th>Teléfono</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if riders %}
+                        {% for rider in riders %}
+                        <tr>
+                            <td>{{ rider.first_name }}</td>
+                            <td>{{ rider.last_name }}</td>
+                            <td>{{ rider.id }}</td>
+                            <td>{{ rider.proffesionals_in_charge }}</td>
+                            <td>{{ rider.actual_residence_city }}</td>
+                            <td>{{ rider.phone_number }}</td>
+                            <td>{{ rider.created_at.strftime("%d-%m-%Y") }}</td>
+                            <td>
+                                <button class="btn btn-primary me-2" id="btn-ver" data-id="{{ rider.id }}">Ver</button>
+                                {% if has_permission("rider_destroy") %}
+                                    <button class="btn btn-danger me-2" data-action="delete" data-id="{{ rider.id }}">Eliminar</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8">No se encontraron jinetes/amazonas.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+
+            <!-- Paginación -->
+             
+            {% if pagination %}
+            <ul class="pagination">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('rider.list_riders', page=riders.prev_num, query=query, search_method=search_method, order_method=order_method) }}">Anterior</a>
+                </li>
+                {% for page_num in pagination.iter_pages() %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('rider.list_riders', page=page_num, query=query, search_method=search_method, order_method=order_method) }}">{{ page_num }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('rider.list_riders', page=pagination.next_num, query=query, search_method=search_method, order_method=order_method) }}">Siguiente</a>
+                </li>
+            </ul>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+<script>
+    // Código simplificado para manejar eliminación de riders
+    document.querySelectorAll('button[data-action="delete"]').forEach(button => {
+        button.addEventListener('click', () => {
+            const riderId = button.getAttribute('data-id');
+
+            if (confirm(`¿Estás seguro de eliminar este J&A?`)) {
+                fetch(`/rider/delete/${riderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ rider_id: riderId })
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert(`Rider eliminado correctamente`);
+                        location.reload();
+                    } else {
+                        return response.text().then(text => alert(text));
+                    }
+                })
+                .catch(error => alert(error.message));
+            }
+        });
+    });
+    document.querySelectorAll('#btn-ver').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const riderId = btn.getAttribute('data-id');
+            window.location.href = `/rider/${riderId}`;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block title %} Listado de Contenido {% endblock %} 
+
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+        
+    <h1>Listado de Contenido</h1>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                <div>
+                    {% for categoria, mensaje in mensajes %}
+                        <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                            {{ mensaje }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div>
+            <a href="{{ url_for('content.show_register') }}" class="btn btn-primary">Registrar Contenido</a>
+        </div>
+        <form class="d-flex flex-column flex-sm-row mb-2 mb-lg-0" action="{{ url_for('content.list_content') }}" method="get">
+            <div id="search-field" class="me-2 mb-2 mb-sm-0">
+                {% if search_method == 'Title'or search_method == 'User' or search_method is none %}
+                <input class="form-control" type="search" placeholder="Buscar por Título" name="query" value="{{ query if query is not none else '' }}" style="width: 300px;">
+                {% elif search_method == 'State' %}
+                    <select class="form-select" name="query" style="width: 300px;" onchange="this.form.submit()">
+                        <option value="Borrador" {% if query == 'Borrador' %}selected{% endif %}>Borrador</option>
+                        <option value="Publicado" {% if query == 'Publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="Archivado" {% if query == 'Archivado' %}selected{% endif %}>Archivado</option>
+                    </select>
+                {% endif %}
+            </div>
+            
+            <!-- Selector de método de búsqueda -->
+            <select class="form-select me-2 mb-2 mb-sm-0" name="search_method" id="search-method" onchange="this.form.submit()">
+                <option value="Title" {% if search_method == 'Title' %}selected{% endif %}>Título</option>
+                <option value="State" {% if search_method == 'State' %}selected{% endif %}>Estado</option>
+                <option value="User" {% if search_method == 'User' %}selected{% endif %}>Usuario</option>
+            </select>
+
+            <!-- Selector de método de ordenación -->
+            <select class="form-select me-2 mb-2 mb-sm-0" name="order_method">
+                <option value="title_asc" {% if order_method == 'title_asc' %}selected{% endif %}>Título Ascendente</option>
+                <option value="title_desc" {% if order_method == 'title_desc' %}selected{% endif %}>Título Descendente</option>
+                <option value="state_asc" {% if order_method == 'state_asc' %}selected{% endif %}>Estado Ascendente</option>
+                <option value="state_desc" {% if order_method == 'state_desc' %}selected{% endif %}>Estado Descendente</option>
+                <option value="user_asc" {% if order_method == 'user_asc' %}selected{% endif %}>Usuario Ascendente</option>
+                <option value="user_desc" {% if order_method == 'user_desc' %}selected{% endif %}>Usuario Descendente</option>
+            </select>
+            <button class="btn btn-outline-success" type="submit">Buscar</button>
+        </form>
+            
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Titulo</th>
+                    <th>Copete</th>
+                    <th>Estado</th>
+                    <th>Usuario Autor</th>
+                    <th>Fecha de creación</th>
+                    <th>Fecha de modificación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for content in contents %}
+                <tr>
+                    <td>{{ content.id }}</td>
+                    <td>{{ content.title }}</td>
+                    <td>{{ content.pompadour }}</td>
+                    <td>{{ content.state }}</td>
+                    <td>{{ content.user.name }}</td>
+                    <td>{{ content.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                    <td>{{ content.updated_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                    <td>
+                        <form action="{{ url_for('content.show_content', content_id=content.id) }}" method="get" style="display:inline;">
+                            <button type="submit" class="btn btn-info">Ver</button>
+                        </form>
+                        <form action="{{ url_for('content.show_edit', content_id=content.id) }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-primary">Editar</button>
+                        </form>
+                        <form action="{{ url_for('content.delete_content', content_id=content.id) }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination %}
+    <ul class="pagination">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('content.list_content', page=pagination.prev_num, query=query, search_method=search_method, order_method=order_method) }}">Anterior</a>
+        </li>
+        {% for page_num in pagination.iter_pages() %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('content.list_content', page=page_num, query=query, search_method=search_method, order_method=order_method) }}">{{ page_num }}</a>
+            </li>
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('content.list_content', page=pagination.next_num, query=query, search_method=search_method, order_method=order_method) }}">Siguiente</a>
+        </li>
+    </ul>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalles del Miembro{% endblock %}
+
+{% block content %}
+<style>
+    .member-details {
+        max-width: 600px; /* Ajusta el ancho máximo según sea necesario */
+        margin: 0 auto; /* Centra horizontalmente */
+        padding: 20px; /* Espaciado interno */
+        border: 1px solid #ddd; /* Borde gris claro */
+        border-radius: 8px; /* Esquinas redondeadas */
+        background-color: #f9f9f9; /* Color de fondo suave */
+    }
+
+    .member-details h1 {
+        text-align: center; /* Centra el título */
+    }
+
+    .member-details p {
+        font-size: 16px; /* Tamaño de fuente */
+        line-height: 1.5; /* Espaciado entre líneas */
+        margin-bottom: 10px; /* Espacio entre párrafos */
+    }
+
+    .btn-primary {
+        display: block; /* Hace que el botón ocupe toda la línea */
+        margin: 20px auto 0; /* Centra el botón con márgenes automáticos */
+        text-align: center; /* Centra el texto del botón */
+        width: 150px; /* Ancho fijo para el botón */
+    }
+</style>
+
+<div class="member-details">
+    <h1>Detalles del Miembro</h1>
+    <p><strong>Nombre:</strong> {{ member.name }}</p>
+    <p><strong>Apellido:</strong> {{ member.surname }}</p>
+    <p><strong>DNI:</strong> {{ member.dni }}</p>
+    <p><strong>Dirección:</strong> {{ member.address }}</p>
+    <p><strong>Email:</strong> {{ member.email }}</p>
+    <p><strong>Localidad:</strong> {{ member.locality }}</p>
+    <p><strong>Teléfono:</strong> {{ member.phone_number }}</p>
+    <p><strong>Fecha de Inicio:</strong> {{ member.start_date }}</p>
+    <p><strong>Fecha de Fin:</strong> {{ member.end_date }}</p>
+    <p><strong>Contacto de Emergencia:</strong> {{ member.emergency_contact_name }}</p>
+    <p><strong>Teléfono de Contacto de Emergencia:</strong> {{ member.emergency_contact_phone }}</p>
+    <p><strong>Obra Social:</strong> {{ member.health_insurance }}</p>
+    <p><strong>Número de Obra Social:</strong> {{ member.health_insurance_number }}</p>
+    <p><strong>Condición:</strong> {{ member.condicion }}</p>
+    <p><strong>Profesión:</strong> {{ member.profession.description }}</p>
+    <p><strong>Trabajo:</strong> {{ member.job.description }}</p>
+    <p><strong>Activo:</strong> {{ 'Sí' if member.active else 'No' }}</p>
+    <p><strong>Curriculum:</strong> {{ member.cv }}</p>
+    <p><strong>Copia del dni:</strong>{{ member.copy_dni }}</p>
+    <p><strong>Copia de titulo:</strong>{{ member.degree }}</p>
+    {% if member.user %}
+    <p><strong>Usuario:</strong>{{member.user.email}}</p>
+    {% endif %}
+    
+    <a href="{{ url_for('members.member_admin') }}" class="btn btn-primary">Volver</a>
+</div>
+{% endblock %}

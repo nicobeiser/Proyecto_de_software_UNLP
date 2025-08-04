@@ -1,0 +1,157 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+
+<style>
+    .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px; /* Espaciado entre gráficos */
+        padding: 20px;
+    }
+
+    .graph {
+        width: 100%; /* Ocupa todo el ancho disponible */
+        max-width: 1000px; /* No excede 1000px para pantallas grandes */
+        height: 400px; /* Altura fija para consistencia */
+        margin: 10px 0;
+    }
+
+    .description {
+        text-align: center;
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    header h1 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+
+    /* Responsividad para pantallas pequeñas */
+    @media (max-width: 768px) {
+        .graph {
+            height: 300px; /* Reduce altura en móviles */
+        }
+
+        .description {
+            font-size: 14px; /* Texto más pequeño */
+        }
+
+        header h1 {
+            font-size: 1.5rem; /* Título más pequeño */
+        }
+    }
+</style>
+
+<header>
+    <h1 >Menu de graficos</h1>
+</header>
+
+<div class="container">
+    <!-- Gráfico de torta: Payments por método -->
+
+    <div class="graph" id="pieChart" ></div>
+    <div class="description"> En este gráfico se muestra la distribución de los pagos según su tipo, en nuestro caso seran "Honorarios", "Proveedor" y "Gastos Varios". </div>
+    <!-- Gráfico de barras: Members por profesión -->
+    
+
+    <div class="graph" id="barChart"></div>
+    <div class="description"> En este gráfico mostramos la cantidad de profesiones que hay en el sistema registradas por los miembros. </div>
+
+    <div class="graph" id="barChart2"></div>
+    <div class="description"> En este gráfico se muestra de cada tipo de J&A, la cantidad que montan caballos. </div>
+</div>
+
+<script>
+    // Datos dinámicos desde Flask
+    var methodCounts = JSON.parse('{{ method_counts_json | safe }}') || [];
+    var professions = JSON.parse('{{ professions_json | safe }}') || {};
+    var riders = JSON.parse('{{ rider_types_counts_json | safe }}') || {};
+
+    // Gráfico de torta (Payments por método)
+var pieChart = echarts.init(document.getElementById('pieChart'));
+window.addEventListener('resize', function () {
+    pieChart.resize(); // Hace el gráfico responsivo
+});
+
+// Configuración del gráfico
+var pieOption = {
+    title: { text: 'Pagos divididos por su tipo', left: 'center' },
+    tooltip: { trigger: 'item' },
+    series: [
+        {
+            name: 'Métodos de Pago',
+            type: 'pie',
+            radius: '50%',
+            data: methodCounts,
+        },
+    ],
+};
+pieChart.setOption(pieOption);
+
+// Gráfico de barras (Members por profesión)
+var barChart = echarts.init(document.getElementById('barChart'));
+window.addEventListener('resize', function () {
+    barChart.resize();
+});
+
+var barOption = {
+    title: { text: 'Profesiones de los distintos miembros', left: 'center' },
+    tooltip: { trigger: 'axis' },
+    xAxis: { 
+        type: 'category', 
+        data: professions.map(item => item.name),
+        axisLabel: {
+            interval: 0,
+            rotate: 30, // Rota etiquetas para pantallas más pequeñas
+        },
+    },
+    yAxis: { type: 'value' },
+    series: [
+        {
+            data: professions.map(item => item.value),
+            type: 'bar',
+        },
+    ],
+};
+barChart.setOption(barOption);
+
+// Gráfico de barras (rider por tipo)
+var barChart2 = echarts.init(document.getElementById('barChart2'));
+window.addEventListener('resize', function () {
+    barChart2.resize();
+});
+
+var barOption2 = {
+    title: { text: 'Cantidad de jinetes por tipo de J&A', left: 'center' },
+    tooltip: { trigger: 'axis' },
+    xAxis: {
+        type: 'category',
+        data: riders.map(item => item.name),
+        axisLabel: {
+            interval: 0,
+            rotate: 30, // Rota etiquetas para pantallas más pequeñas
+            formatter: function (value) {
+                // Trunca el texto si es muy largo
+                return value.length > 10 ? value.substring(0, 10) + '...' : value;
+            },
+        },
+    },
+    yAxis: { type: 'value' },
+    series: [
+        {
+            data: riders.map(item => item.value),
+            type: 'bar',
+        },
+    ],
+};
+barChart2.setOption(barOption2);
+
+</script>
+
+{% endblock %}

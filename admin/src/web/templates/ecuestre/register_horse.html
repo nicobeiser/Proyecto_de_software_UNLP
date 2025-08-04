@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+
+{% block title %}Registar Caballo{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center" >
+                <h2>Registro de Caballo</h2>
+            </div>
+            
+            <div class="card-body p-5">
+                {% with mensajes = get_flashed_messages(with_categories=true) %}
+                        {% if mensajes %}
+                            <div>
+                                {% for categoria, mensaje in mensajes %}
+                                    <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                                        {{ mensaje }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                <h3 class="text-center">Completa el formulario para registrar un nuevo caballo</h3>
+                <form method="POST" enctype="multipart/form-data" action="{{url_for('ecuestre.register_horse')}}">
+                    <!-- Nombre -->
+                    <div class="form-floating mb-4">
+                        <input type="text" class="form-control" id="name" name="name" placeholder="Nombre del caballo" required>
+                        <label for="name"><i class="fas fa-horse"></i> Nombre</label>
+                        </div>
+                        
+                    <!-- Fecha de nacimiento -->
+                    <div class="form-floating mb-4">
+                        <input type="date" class="form-control" id="birth_date" name="birth_date" required>
+                        <label for="birth_date"><i class="fas fa-calendar-alt"></i> Fecha de Nacimiento</label>
+                    </div>
+
+                    <!-- genero -->
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="sex" name="gender" aria-label="Genero">
+                            <option value="Macho" selected>Macho</option>
+                            <option value="Hembra">Hembra</option>
+                        </select>
+                        <label for="gender"><i class="fas fa-venus-mars"></i> Genero</label>
+                    </div>
+
+                    <!-- Raza -->
+                    <div class="form-floating mb-4">
+                        <input type="text" class="form-control" id="breed" name="breed" placeholder="Raza del caballo" required>
+                        <label for="breed"><i class="fas fa-dna"></i> Raza</label>
+                    </div>
+     
+                    
+                    <!-- Pelaje -->
+                    <div class="form-floating mb-4">
+                        <input type="text" class="form-control" id="fur" name="fur" placeholder="Pelaje del caballo" required>
+                        <label for="fur"><i class="fas fa-palette"></i> Pelaje</label>
+                    </div>
+
+                    <!-- comprado o alquilado -->
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="status" name="status" aria-label="Status">
+                            <option value="Comprado">Comprado</option>
+                            <option value="Alquilado">Alquilado</option>
+                        </select>
+                        <label for="status"><i class="fas fa-venus-mars"></i> Estado</label>
+                    </div>
+
+                    <!-- Fecha de ingreso -->
+                    <div class="form-floating mb-4">
+                        <input type="date" class="form-control" id="entry_date" name="entry_date"  required>
+                        <label for="entry_date"><i class="fas fa-calendar-plus"></i> Fecha de Ingreso</label>
+                    </div>
+
+                    <!-- Sede asignada -->
+                    <div class="form-floating mb-4">
+                        <input type="text" class="form-control" id="asigned_seat" name="asigned_seat" placeholder="Sede  asignada" required>
+                        <label for="asigned_seat"><i class="fas fa-map-marker-alt"></i> Sede Asignada</label>
+                    </div>
+
+                    <!-- Entrenador  -->
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="trainer" name="trainer" aria-label="Entrenador">
+                        {% for member in members %}
+                        <option value="{{member.id}}">Nombre:{{member.name}} DNI:{{member.dni}}</option>
+                        {% endfor %}
+                        </select>
+                        <label for="trainer"><i class="fas fa-user-tie"></i> Entrenador</label>
+                    </div>
+
+                    <!-- jinete -->
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="raider" name="raider" aria-label="Jinete">
+                        {% for member in members %}
+                        <option value="{{member.id}}">{{member.name}} {{member.dni}}</option>
+                        {% endfor %}
+                        </select>
+                        <label for="raider"><i class="fas fa-user-tie"></i> jinete </label>
+                    </div>
+                    
+                    <!-- Tipo JyA-->
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="type_jya" name="type_jya" required>
+                            <option value="Hipoterapia">Hipoterapia</option>
+                            <option value="Monta Terapéutica">Monta Terapéutica</option>
+                            <option value="Deporte Ecuestre Adaptado">Deporte Ecuestre Adaptado</option>
+                            <option value="Actividades Recreativas">Actividades Recreativas</option>
+                            <option value="Equitación">Equitación</option>
+                        </select>
+                        <label for="type_jya"><i class="fas fa-user-tie"></i> Tipo de J&A </label>
+                    </div>
+                    
+
+                    <!-- Ficha general del caballo -->
+                    <div class="mb-4">
+                        <label for="horse_profile" class="form-label"><i class="fas fa-file-alt"></i> Ficha General del Caballo</label>
+                        <input class="form-control" type="file" id="horse_profile" name="horse_profile" accept="image/*,.pdf" >
+                    </div>
+
+                    <!-- Planificación de entrenamiento -->
+                    <div class="mb-4">
+                        <label for="training_plan" class="form-label"><i class="fas fa-clipboard-list"></i> Planificación de Entrenamiento</label>
+                        <input class="form-control" type="file" id="horse_planning" name="horse_planning" accept="image/*,.pdf" >
+                    </div>
+                    <!-- Evolucion del caballo informe -->
+                    <div class="mb-4">
+                        <label for="horse_evolution" class="form-label"><i class="fas fa-file-alt"></i> Modificar Informe de Evolucion</label>
+                            <input class="form-control" type="file" id="horse_evolution" name="horse_evolution" accept="image/*,.pdf">
+                    </div>
+                   <!-- Imagen del caballo -->
+                   <div class="mb-4">
+                        <label for="horse_photo" class="form-label"><i class="fas fa-image"></i> Imagen del Caballo</label>
+                        <input class="form-control" type="file" id="horse_photo" name="horse_photo" accept="image/*" >
+                    </div>
+                    
+                   <!-- Registro veterinario del caballo -->
+                   <div class="mb-4">
+                    <label for="veterinary_record" class="form-label"><i class="fas fa-file-medical"></i> Registro Veterinario del Caballo</label>
+                    <input class="form-control" type="file" id="veterinary_record" name="veterinary_record" accept="image/*,.pdf" >
+                </div>
+
+                    <!-- Botón de envío -->
+                    <button type="submit" class="btn btn-primary w-100 py-3"><i class="fas fa-save"></i> Registrar Caballo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

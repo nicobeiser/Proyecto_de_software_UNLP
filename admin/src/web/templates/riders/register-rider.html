@@ -1,0 +1,435 @@
+{% extends "layout.html" %}
+
+{% block title %}Registrar J&A{% endblock %}
+{% block head %}
+    {{ super() }}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .form-section {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-section label {
+            margin-top: 20px;
+        }
+
+        .dynamic-element {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .delete {
+            color: white;
+            cursor: pointer;
+        }
+
+        .add-one {
+            color: green;
+            cursor: pointer;
+        }
+        .btn-custom {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-custom:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+
+        h2 {
+            margin-top: 30px;
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<body>
+    <div class="container">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                <div class="alert-container">
+                    {% for categoria, mensaje in mensajes %}
+                        <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                            {{ mensaje }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <h1 class="text-center">Registrar Jinete/Amazona</h1>
+        <form action="{{url_for("rider.register")}}" method="POST" class="form-section" id="register_form">
+            <!-- Información Personal -->
+            <h2>Información Personal</h2>
+            <label for="first_name">Nombre/s:</label>
+            <input type="text" class="form-control" id="first_name" name="first_name" required>
+
+            <label for="last_name">Apellido/s:</label>
+            <input type="text" class="form-control" id="last_name" name="last_name" required>
+
+            <label for="id">DNI:</label>
+            <input type="number" class="form-control" id="id" name="id" required>
+
+            <label for="age">Edad:</label>
+            <input type="number" class="form-control" id="age" name="age" required>
+
+            <label for="birth_date">Fecha de nacimiento:</label>
+            <input type="date" class="form-control" id="birth_date" name="birth_date" required>
+
+            <label for="birth_location">Lugar de nacimiento:</label>
+            <input type="text" class="form-control" id="birth_location" name="birth_location" required>
+
+            <!-- Residencia Actual -->
+            <h2>Residencia Actual</h2>
+            <label for="actual_residence_street">Domicilio (calle):</label>
+            <input type="text" class="form-control" id="actual_residence_street" name="actual_residence_street" required>
+
+            <label for="actual_residence_number">Número:</label>
+            <input type="text" class="form-control" id="actual_residence_number" name="actual_residence_number" required>
+
+            <label for="actual_residence_apartment">Depto:</label>
+            <input type="text" class="form-control" id="actual_residence_apartment" name="actual_residence_apartment">
+
+            <label for="actual_residence_city">Localidad:</label>
+            <input type="text" class="form-control" id="actual_residence_city" name="actual_residence_city" required>
+
+            <label for="actual_residence_province">Provincia:</label>
+            <input type="text" class="form-control" id="actual_residence_province" name="actual_residence_province" required>
+
+            <!-- Contacto -->
+            <h2>Contacto</h2>
+            <label for="phone_number">Teléfono actual (solo dígitos sin espacios, guiones ni signo más):</label>
+            <input type="tel" class="form-control" id="phone_number" name="phone_number" required>
+
+            <label for="emergency_contact_name">Nombre del contacto de emergencia:</label>
+            <input type="text" class="form-control" id="emergency_contact_name" name="emergency_contact_name" required>
+
+            <label for="emergency_contact_phone">Teléfono del contacto de emergencia (solo dígitos sin espacios, guiones ni signo más):</label>
+            <input type="tel" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" required>
+
+            <!-- Becado -->
+            <h2>Beca</h2>
+            <label for="scholarship">¿Es becado?</label>
+            <div>
+                <input type="radio" id="scholarship_yes" name="scholarship" value="yes" onclick="togglePercentage(true)">
+                <label for="scholarship_yes">Sí</label>
+                <input type="radio" id="scholarship_no" name="scholarship" value="no" checked onclick="togglePercentage(false)">
+                <label for="scholarship_no">No</label>
+            </div>
+
+            <!-- Campo de porcentaje de beca -->
+            <div id="scholarship_percentage_container" style="display: none;">
+            </div>
+
+            <!-- Certificado de Discapacidad -->
+            <h2>Certificado de Discapacidad</h2>
+            <label for="disability_certificate">¿Posee certificado de discapacidad?</label>
+            <div>
+                <input type="radio" id="disability_certificate_yes" name="disability_certificate" value="yes" onclick="toggleDisabilityFields()">
+                <label for="disability_certificate_yes">Sí</label>
+                <input type="radio" id="disability_certificate_no" name="disability_certificate" value="no" checked onclick="toggleDisabilityFields()">
+                <label for="disability_certificate_no">No</label>
+            </div>
+
+            <div id="disability_fields" style="display: none;">
+                <label for="disability_name">Diagnóstico (si posee certificado):</label>
+                <select class="form-control" id="disability_name" name="disability_name" onchange="toggleOtherInput()">
+                    <option value="">Seleccione un diagnóstico</option>
+                    <option value="ECNE">ECNE</option>
+                    <option value="Lesión post-traumática">Lesión post-traumática</option>
+                    <option value="Mielomeningocele">Mielomeningocele</option>
+                    <option value="Esclerosis Múltiple">Esclerosis Múltiple</option>
+                    <option value="Escoliosis Leve">Escoliosis Leve</option>
+                    <option value="Secuelas de ACV">Secuelas de ACV</option>
+                    <option value="Discapacidad Intelectual">Discapacidad Intelectual</option>
+                    <option value="Trastorno del Espectro Autista">Trastorno del Espectro Autista</option>
+                    <option value="Trastorno del Aprendizaje">Trastorno del Aprendizaje</option>
+                    <option value="Trastorno por Déficit de Atención/Hiperactividad">Trastorno por Déficit de Atención/Hiperactividad</option>
+                    <option value="Trastorno de la Comunicación">Trastorno de la Comunicación</option>
+                    <option value="Trastorno de Ansiedad">Trastorno de Ansiedad</option>
+                    <option value="Síndrome de Down">Síndrome de Down</option>
+                    <option value="Retraso Madurativo">Retraso Madurativo</option>
+                    <option value="Psicosis">Psicosis</option>
+                    <option value="Trastorno de Conducta">Trastorno de Conducta</option>
+                    <option value="Trastornos del ánimo y afectivos">Trastornos del ánimo y afectivos</option>
+                    <option value="Trastorno Alimentario">Trastorno Alimentario</option>
+                    <option value="OTRO">OTRO</option>
+                </select>
+
+                <div id="other_diagnosis_container" style="display: none;">
+                    <label for="other_diagnosis">Especificar otro diagnóstico:</label>
+                    <input type="text" id="other_diagnosis" name="other_diagnosis" placeholder="Especifique otro diagnóstico">
+                </div>
+
+                <label for="disability_type">Tipo de discapacidad:</label><br>
+                <div>
+                    <input type="radio" id="mental" name="disability_type" value="Mental">
+                    <label for="mental">Mental</label><br>
+                    <input type="radio" id="motor" name="disability_type" value="Motora">
+                    <label for="motor">Motora</label><br>
+                    <input type="radio" id="sensory" name="disability_type" value="Sensorial">
+                    <label for="sensory">Sensorial</label><br>
+                    <input type="radio" id="visceral" name="disability_type" value="Visceral">
+                    <label for="visceral">Visceral</label><br>
+                </div>
+            </div>
+            <!-- Asignación Familiar -->
+            <h2>Asignación Familiar</h2>
+            <label for="familiar_allowance">Asignación familiar:</label>
+            <div>
+                <input type="radio" id="allowance_universal" name="familiar_allowance" value="Asignación Universal por Hijo">
+                <label for="allowance_universal">Asignación Universal por hijo</label><br>
+                <input type="radio" id="allowance_disability" name="familiar_allowance" value="Por Hijo con Discapacidad">
+                <label for="allowance_disability">Por hijo con discapacidad</label><br>
+                <input type="radio" id="allowance_school" name="familiar_allowance" value="Ayuda Escolar">
+                <label for="allowance_school">Ayuda escolar</label><br>
+            </div>
+
+            <!-- Beneficiario de Pensión -->
+            <h2>Beneficiario de Pensión</h2>
+            <label for="pension">¿Es beneficiario de pensión?</label>
+            <div>
+                <input type="radio" id="pension_yes" name="pension" value="yes" onclick="togglePensionFields()">
+                <label for="pension_yes">Sí</label>
+                <input type="radio" id="pension_no" name="pension" value="no" checked onclick="togglePensionFields()">
+                <label for="pension_no">No</label>
+            </div>
+
+            <div id="pension_fields" style="display: none;">
+                <label for="pension_type">Si es beneficiario, indique tipo:</label>
+                <div>
+                    <input type="radio" id="pension_national" name="pension_type" value="Nacional">
+                    <label for="pension_national">Nacional</label>
+                    <input type="radio" id="pension_provincial" name="pension_type" value="Provincial">
+                    <label for="pension_provincial">Provincial</label>
+                </div>
+            </div>
+
+            <!-- Situación Previsional -->
+            <h2>Situación Previsional</h2>
+            <label for="health_insurance_number">Número de seguro de salud:</label>
+            <input class="form-control" type="text" id="health_insurance_number" name="health_insurance_number">
+
+            <label for="has_guardianship">¿Posee tutela?</label>
+            <div>
+                <input type="radio" id="tutela_yes" name="has_guardianship" value="yes">
+                <label for="tutela_yes">Sí</label>
+                <input type="radio" id="tutela_no" name="has_guardianship" value="no" checked>
+                <label for="tutela_no">No</label>
+            </div>
+
+            <!-- Institución Escolar -->
+            <h2>Institución Escolar</h2>
+            <label for="scholar_institution_name">Institución Escolar:</label>
+            <input class="form-control" type="text" id="scholar_institution_name" name="scholar_institution_name">
+            <label for="scholar_institution_address">Dirección de la institución:</label>
+            <input class="form-control" type="text" id="scholar_institution_address" name="scholar_institution_address">
+            <label for="scholar_institution_phone">Teléfono de la institución:</label>
+            <input class="form-control" type="text" id="scholar_institution_phone" name="scholar_institution_phone">
+            <label for="scholar_institution_grade">Grado/Año actual del J&A:</label>
+            <input class="form-control" type="text" id="scholar_institution_grade" name="scholar_institution_grade">
+            <label for="scholar_institution_observations">Observaciones:</label>
+            <input class="form-control" type="text" id="scholar_institution_observations" name="scholar_institution_observations">
+
+
+            <!-- Profesionales que lo atienden -->
+            <label for="proffesionals_in_charge">Profesionales que lo atienden:</label>
+            <textarea class="form-control" id="proffesionals_in_charge" name="proffesionals_in_charge"></textarea>
+
+
+            <!-- Button to add new responsible party -->
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-md-12">
+                        <p class="add-one">+ Añadir Parte Responsable</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dynamic-stuff">
+                <!-- Dynamic element will be cloned here -->
+            </div>
+
+            <input type="submit" class="btn btn-custom btn-block" value="Registrar" form="register_form">
+        </form>
+        <form action="{{ url_for('rider.list_riders') }}" method="get">
+            <button class="btn btn-custom btn-block">Volver</button>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+<script>
+    // Plantilla de HTML para un elemento dinámico
+    const dynamicElementTemplate = `
+        <div class="form-group dynamic-element">
+            <div class="row">
+                <div class="col-md-12">
+                    <h5>Parte Responsable</h5>
+                    <div class="form-group">
+                        <label for="relationship">Parentesco:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][relationship]" placeholder="Ingrese el parentesco" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="first_name">Nombre:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][first_name]" placeholder="Ingrese el nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Apellido:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][last_name]" placeholder="Ingrese el apellido" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id">DNI:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][id]" placeholder="Ingrese el DNI" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Domicilio actual:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][address]" placeholder="Ingrese la dirección" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Celular actual:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][phone]" placeholder="Ingrese el celular" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">e-mail:</label>
+                        <input type="email" class="form-control" name="responsible_parties[][email]" placeholder="Ingrese el email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="scholar_level">Nivel de escolaridad:</label>
+                        <select class="form-control" name="responsible_parties[][scholar_level]" required>
+                            <option value="Primario">Primario</option>
+                            <option value="Secundario">Secundario</option>
+                            <option value="Terciario">Terciario</option>
+                            <option value="Universitario">Universitario</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="occupation">Actividad u ocupación:</label>
+                        <input type="text" class="form-control" name="responsible_parties[][occupation]" placeholder="Ingrese la ocupación" required>
+                    </div>
+                    <div>
+                        <p class="delete btn btn-danger">Eliminar Parte Responsable</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const dynamicStuffContainer = document.querySelector('.dynamic-stuff');
+
+        // Agregar nuevo responsable
+        document.querySelector('.add-one').addEventListener('click', function () {
+            addNewResponsible();
+        });
+
+        // Agrega un nuevo elemento responsable y recalcula los índices
+        function addNewResponsible() {
+            const dynamicElement = document.createElement('div');
+            dynamicElement.innerHTML = dynamicElementTemplate;
+            dynamicStuffContainer.appendChild(dynamicElement);
+            attachDeleteHandler(dynamicElement);
+            updateIndex();
+        }
+
+        // Eliminar un elemento y actualizar índices
+        function attachDeleteHandler(element) {
+            element.querySelector('.delete').addEventListener('click', function () {
+                element.remove();
+                updateIndex();
+            });
+        }
+
+        // Actualiza los índices de los campos para que sean secuenciales
+        function updateIndex() {
+            const allDynamicElements = document.querySelectorAll('.dynamic-element');
+            allDynamicElements.forEach((element, index) => {
+                const inputs = element.querySelectorAll('[name^="responsible_parties"]');
+                inputs.forEach((input) => {
+                    const name = input.getAttribute('name');
+                    const newName = name.replace(/\[.*?\]/, `[${index}]`);
+                    input.setAttribute('name', newName);
+                });
+            });
+        }
+    });
+
+    function deleteHandler() {
+        this.closest('.form-group').remove();
+    }
+
+    const scholarshipYes = document.getElementById('scholarship_yes');
+    const scholarshipPercentage = document.getElementById('scholarship_percentage');
+
+    scholarshipYes.addEventListener('change', function() {
+        scholarshipPercentage.required = !scholarshipPercentage.required;
+    });
+
+    const pensionYes = document.getElementById('pension_yes');
+    const pensionType = document.querySelectorAll('input[name="pension_type"]');
+
+    pensionYes.addEventListener('change', function() {
+        pensionType.forEach(type => type.required = !type.required);
+    });
+
+    function togglePercentage(show) {
+        const percentageContainer = document.getElementById('scholarship_percentage_container');
+        if (show) {
+            percentageContainer.style.display = 'block';  // Mostrar el campo
+            percentageContainer.innerHTML = '<label for="scholarship_percentage">Porcentaje de beca (si aplica):</label><input class="form-control" type="number" id="scholarship_percentage" name="scholarship_percentage" min="0" max="100" required>'
+        } else {
+            document.getElementById('scholarship_percentage').value = '';  // Limpiar el valor
+            percentageContainer.innerHTML = '';  // Limpiar el contenido
+        }
+    }
+
+    function toggleDisabilityFields() {
+        const isCertificateYes = document.getElementById('disability_certificate_yes').checked;
+        const disabilityFields = document.getElementById('disability_fields');
+        disabilityFields.style.display = isCertificateYes ? 'block' : 'none';
+        if (isCertificateYes) {
+            document.getElementById('disability_name').required = true;
+            document.getElementById('disability_type').required = true;
+        } else {
+            document.getElementById('disability_name').required = false;
+            document.getElementById('disability_type').required = false;
+        }
+    }
+
+    function toggleOtherInput() {
+        const diagnosisSelect = document.getElementById('disability_name');
+        const otherDiagnosisContainer = document.getElementById('other_diagnosis_container');
+        otherDiagnosisContainer.style.display = diagnosisSelect.value === 'OTRO' ? 'block' : 'none';
+        if (diagnosisSelect.value !== 'OTRO') {
+            document.getElementById('other_diagnosis').value = '';
+            document.getElementById('other_diagnosis').required = false;
+        } else {
+            document.getElementById('other_diagnosis').required = true;
+        }
+    }
+
+    function togglePensionFields() {
+        const isPensionYes = document.getElementById('pension_yes').checked;
+        const pensionFields = document.getElementById('pension_fields');
+        pensionFields.style.display = isPensionYes ? 'block' : 'none';
+        if (isPensionYes) {
+            document.querySelectorAll('input[name="pension_type"]').forEach(type => type.required = true);
+        } else {
+            document.querySelectorAll('input[name="pension_type"]').forEach(type => type.required = false);
+        }
+    }
+</script>
+{% endblock %}
